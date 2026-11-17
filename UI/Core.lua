@@ -4,7 +4,7 @@ local addonTitle = C_AddOns.GetAddOnTitle(addonName)
 
 addon.CorePanelMixin = {}
 
-function addon.CorePanelMixin:OpenColorPicker(owner, colorTable)
+function addon.CorePanelMixin:OpenColorPicker(colorTable)
     local info = {
         r = colorTable.r,
         g = colorTable.g,
@@ -114,11 +114,11 @@ function addon.CorePanelMixin:Setup()
     local buff = p.overlay.color.buff
     self.BuffColor.Color:SetVertexColor(buff.r, buff.g, buff.b, buff.a)
     self.BuffColor.Text:SetTextColor(buff.r, buff.g, buff.b)
-    self.BuffColor:SetScript('OnClick', function (button) self:OpenColorPicker(button, buff) end)
+    self.BuffColor:SetScript('OnClick', function () self:OpenColorPicker(buff) end)
     local debuff = p.overlay.color.debuff
     self.DebuffColor.Color:SetVertexColor(debuff.r, debuff.g, debuff.b, debuff.a)
     self.DebuffColor.Text:SetTextColor(debuff.r, debuff.g, debuff.b)
-    self.DebuffColor:SetScript('OnClick', function (button) self:OpenColorPicker(button, debuff) end)
+    self.DebuffColor:SetScript('OnClick', function () self:OpenColorPicker(debuff) end)
 end
 
 function addon.CorePanelMixin:UpdateDemo()

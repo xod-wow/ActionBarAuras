@@ -1,4 +1,4 @@
-local addonName, addon = ...
+local _, addon = ...
 
 addon.AbilityHeaderMixin = {}
 
@@ -50,7 +50,6 @@ function addon.AbilitiesPanelMixin:OnLoad()
     view:SetElementFactory(
         function (factory, node)
             local data = node:GetData()
-            local specID = PlayerUtil.GetCurrentSpecID()
             local font = data.isOffSpec and GameFontWhite or GameFontNormal
             if data.numSpellBookItems then
                 factory("ABAAbilityHeaderTemplate",

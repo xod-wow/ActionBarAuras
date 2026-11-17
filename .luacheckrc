@@ -8,11 +8,9 @@ exclude_files = {
 
 ignore = {
     "11./BINDING_.*", -- Setting an undefined (Keybinding) global variable
-    "211", -- Unused local variable
-    "212", -- Unused argument
-    "213", -- Unused loop variable
+    "212/self", -- Unused self
+    "212/_.*", -- Unused arguments when prefixed on purpose
     "432/self", -- Shadowing a local variable
-    "542", -- empty if branch
     "631", -- line too long
 }
 
@@ -25,6 +23,7 @@ read_globals = {
     'ActionButtonUtil',
     'AuraContainerSortDirection',
     'AuraContainerSortMethod',
+    'ColorPickerFrame',
     'CreateColor',
     'CreateDataProvider',
     'CreateFont',
@@ -56,6 +55,7 @@ read_globals = {
     'GetFlyoutSlotInfo',
     'GetKeysArray',
     'GetMacroItem',
+    'GetPhysicalScreenSize',
     'GetValuesArray',
     'InCombatLockdown',
     'LibStub',

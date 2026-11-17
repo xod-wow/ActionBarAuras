@@ -32,7 +32,7 @@ local FilterDefinitions = {
                 f:Style()
             end,
         GetEnabled =
-            function (spellID)
+            function (_spellID)
                 local canAssist = UnitCanAssist('player', 'player', true, true)
                 if canAssist then
                     return true
@@ -63,7 +63,7 @@ local FilterDefinitions = {
                 f:Style()
             end,
         GetEnabled =
-            function (spellID)
+            function (_spellID)
                 local canAssist = UnitCanAssist('player', 'target', true, true)
                 return canAssist == false
             end,
@@ -207,7 +207,7 @@ function AuraContainerManagerMixin:Style()
     self.fd.StyleFrame(self.auraFrame)
 end
 
-local function CreateAuraContainerManager(fd, button)
+local function CreateAuraContainerManager(fd)
     local acm = CreateFromMixins(AuraContainerManagerMixin)
     acm:Initialize(fd)
     return acm
@@ -240,7 +240,7 @@ function addon.ButtonManagerMixin:GetActionSpellID()
     end
 end
 
-function addon.ButtonManagerMixin:Initialize(button)
+function addon.ButtonManagerMixin:Initialize()
     self.acm = {}
     for _, fd in ipairs(FilterDefinitions) do
         self.acm[fd.name] = CreateAuraContainerManager(fd)

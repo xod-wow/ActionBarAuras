@@ -28,18 +28,18 @@ local function EnumerateActionButtons()
 
     -- LibActionButton-1.0, notably Bartender4
     --
-    -- The %- here is a literal - instead of "zero or more repetitions". A
-    -- few addons (most noteably ElvUI) use their own private version of
+    -- A few addons (most noteably ElvUI) use their own private version of
     -- LibActionButton with a suffix added to the name.
 
     for name, lib in LibStub:IterateLibraries() do
-        if name:match('^LibActionButton%-1.0') then
+        if name:startswith('LibActionButton-1.0') then
             for actionButton in pairs(lib:GetAllButtons()) do
                 local actionType, actionID = actionButton:GetAction()
                 if actionType == "action" then
                     buttonsByAction[actionID] = actionButton
                 end
             end
+            break
         end
     end
 
@@ -119,11 +119,15 @@ local function ResetButtonManager(_, bm)
 end
 
 function addon.Controller:CreateButtonManagers()
+    local start = debugprofilestop()
     self.buttonManagerPool = CreateObjectPool(CreateButtonManager, ResetButtonManager)
-    for i = 1, MAX_ACTIONS do
+    print(string.format("CreateObjectPool: %.1fms", debugprofilestop() - start))
+    for _ = 1, MAX_ACTIONS do
         self.buttonManagerPool:Acquire()
     end
+    print(string.format("Acquire: %.1fms", debugprofilestop() - start))
     self.buttonManagerPool:ReleaseAll()
+    print(string.format("Releaseall: %.1fms", debugprofilestop() - start))
 end
 
 function addon.Controller:AssignButtonManagers()

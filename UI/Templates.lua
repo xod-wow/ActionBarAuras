@@ -32,7 +32,7 @@ local function FontFileMenuGenerate(owner, rootDescription)
         local fontFile = LSM:Fetch('font', fontName)
         local radio = rootDescription:CreateRadio(fontName, IsSelected, SetSelected, fontFile)
         radio:AddInitializer(
-            function(button, description, menu)
+            function(button, _description, _menu)
                 local size = button.fontString:GetFontHeight()
                 local fo = GetLSMFontObject(fontName, size)
                 button.fontString:SetFontObject(fo)
@@ -80,7 +80,7 @@ end
 
 function addon.SelectFontMixin:OnLoad()
     self.SizeSlider:HookScript('OnValueChanged',
-        function (slider, value, userInput)
+        function (_slider, value, userInput)
             if userInput then
                 self.fontSize = value
                 self:Trigger()
@@ -137,14 +137,14 @@ end
 
 function addon.SelectAnchorMixin:OnLoad()
     self.XSlider:HookScript('OnValueChanged',
-        function (slider, value, userInput)
+        function (_slider, value, userInput)
             if userInput then
                 self.xOffset = value
                 self:Trigger()
             end
         end)
     self.YSlider:HookScript('OnValueChanged',
-        function (slider, value, userInput)
+        function (_slider, value, userInput)
             if userInput then
                 self.yOffset = value
                 self:Trigger()
