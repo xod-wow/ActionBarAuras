@@ -129,12 +129,12 @@ local FilterDefinitions = {
 addon.ButtonManagerMixin = {}
 
 function addon.ButtonManagerMixin:GetActionID()
-    return self.button.action
+    return self.GetActionID(self.button)
 end
 
 function addon.ButtonManagerMixin:GetActionSpellID()
-    local actionID = self:GetActionID()
-    local actionType, id, actionSubType = GetActionInfo(actionID)
+    local actionID = self.GetActionID(self.button)
+    local actionType, id, actionSubType = self.GetActionInfo(self.button)
     if (actionType =="spell" or actionSubType == "spell") and id then
         return id
     elseif actionType == "item" then
@@ -192,7 +192,7 @@ end
 
 function addon.ButtonManagerMixin:UpdateFilters()
     local spellID = self:GetActionSpellID()
-    for name, fd in pairs(FilterDefinitions) do
+    for _, fd in pairs(FilterDefinitions) do
         if self:ShouldDisable(fd, spellID) then
             fd.AuraContainer:SetAuraSlotEnabled(self.slotName, false)
         else

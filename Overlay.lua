@@ -27,10 +27,9 @@ local durationTextOptions = {
     }
 }
 
-local function RaiseFrameAboveSiblings(frame)
-    local parent = frame:GetParent()
-    local level = parent:GetFrameLevel()
-    for _, child in ipairs({ parent:GetChildren() }) do
+local function RaiseFrameAboveOther(frame, other)
+    local level = other:GetFrameLevel()
+    for _, child in ipairs({ other:GetChildren() }) do
         if child ~= frame then
             level = math.max(level, child:GetFrameLevel())
         end
@@ -56,7 +55,7 @@ addon.OverlayAuraMixin = CreateFromMixins(addon.OverlayBaseMixin)
 
 function addon.OverlayAuraMixin:Initialize(button)
     self:SetPoint("CENTER", button)
-    RaiseFrameAboveSiblings(self)
+    RaiseFrameAboveOther(self, button)
     self:SizeToButton(button)
     self:SetDurationText(self.durationText, durationTextOptions)
     self:SetApplicationCount(self.stacksText)
