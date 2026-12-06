@@ -56,7 +56,7 @@ function addon.Controller:ScheduleUpdate()
 end
 
 function addon.Controller:OnUpdateOneShot()
-    self:UpdateOverlayFilters()
+    self:UpdateAll()
     self:SetScript('OnUpdate', nil)
 end
 
