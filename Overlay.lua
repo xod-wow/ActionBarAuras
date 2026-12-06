@@ -61,6 +61,7 @@ function addon.OverlayAuraMixin:Initialize(button)
     self:SetApplicationCount(self.stacksText)
     self:EnableMouse(false)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
+    self:Style()
 end
 
 -- We're using a faux font flag for a fixed shadow setting

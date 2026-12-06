@@ -19,7 +19,6 @@ local function GenericInitButton(actionButton)
         bm.GetActionInfo = GenericGetActionInfo
         hooksecurefunc(actionButton, 'UpdateAction', function () bm:UpdateFilters() end)
         bm.isHooked = true
-        bm:Style()
         bm:UpdateFilters()
     end
 end
@@ -72,7 +71,6 @@ local function LABInitButton(event, actionButton)
     local bm = addon.Controller:CreateButtonManager(actionButton)
     bm.GetActionID = LABGetActionID
     bm.GetActionInfo = LABGetActionInfo
-    bm:Style()
     bm:UpdateFilters()
     -- Only call for dynamically created buttons, at Initialize() time the
     -- UnitState hasn't be set up yet and will error due to missing units.
