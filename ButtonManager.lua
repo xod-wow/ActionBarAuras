@@ -23,7 +23,7 @@ local _, addon = ...
 -- mostly disabled.
 
 local FilterDefinitions = {
-    {
+    PLAYERBUFF = {
         name = 'PLAYERBUFF',
         unit = 'player',
         templateNames = { 'ABAOverlayBuffTemplate' },
@@ -54,7 +54,7 @@ local FilterDefinitions = {
                 return filterString, candidateFilters
             end
     },
-    {
+    TARGETDEBUFF = {
         name = 'TARGETDEBUFF',
         unit = 'target',
         templateNames = { 'ABAOverlayDebuffTemplate' },
@@ -75,7 +75,7 @@ local FilterDefinitions = {
             end
     },
 --[[
-    {
+    TARGETSTEAL = {
         name = 'TARGETSTEAL',
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
@@ -96,7 +96,7 @@ local FilterDefinitions = {
                 return 'HELPFUL', candidateFilters
             end,
     },
-    {
+    TARGETSOOTH = {
         name = 'TARGETSOOTHE',
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
@@ -126,96 +126,6 @@ local FilterDefinitions = {
 
 --[[--------------------------------------------------------------------------]]--
 
-local AuraContainerManagerMixin = {}
-
-function AuraContainerManagerMixin:CreateAuraSlot()
-    local fd = self.fd
-    local options = {
-        sortMethod = AuraContainerSortMethod.ExpirationOnly,
-        sortDirection = AuraContainerSortDirection.Reverse,
-        templateNames = fd.templateNames,
-        initializeFrame =
-            function (f)
-                f:Initialize()
-                -- In 12.1.5 replace with GetAuraSlotFrame or GetAuraFrame
-                self.auraFrame = f
-            end
-    }
-    self.as = self.c:AddAuraSlot("ABA", "", options)
-end
-
-function AuraContainerManagerMixin:Initialize(fd)
-    self.fd = fd
-    self.c = CreateFrame('AuraContainer', nil, nil, 'CustomAuraContainerTemplate')
-    self.c:SetUnit(fd.unit)
-    self.c:SetEnabled(false)
-    self:CreateAuraSlot()
-end
-
-function AuraContainerManagerMixin:AssignToButton(button)
-    self.button = button
-    self.c:SetParent(button)
-    self.c:SetPoint("TOPLEFT")
-    PixelUtil.SetSize(self.as, self.button:GetSize())
-    self.as:SetPoint("CENTER", self.button)
-    self.as:SetFrameLevel(self.button.cooldown:GetFrameLevel()+1)
-end
-
-function AuraContainerManagerMixin:Reset()
-    self.button = nil
-    self.c:SetParent(nil)
-    self.c:ClearAllPoints()
-    self.c:SetEnabled(false)
-    self.c:SetAuraSlotCandidateFilters("ABA", {})
-    self.as:ClearAllPoints()
-end
-
-function AuraContainerManagerMixin:ApplyFilters(spellID)
-    local filterString, candidateFilters = self.fd.GetFilters(spellID)
-    self.c:SetAuraSlotFilterString("ABA", filterString)
-    self.c:SetAuraSlotCandidateFilters("ABA", candidateFilters)
-end
-
-local function IsSpellDisabled(spellID)
-    if not spellID then
-        return true
-    else
-        return not addon.db.profile.abilities[spellID].enable
-    end
-end
-
-function AuraContainerManagerMixin:ShouldDisable(spellID)
-    if not self.button:IsVisible() then
-        return true
-    elseif IsSpellDisabled(spellID) then
-        return true
-    elseif not self.fd.GetEnabled(spellID) then
-        return true
-    end
-end
-
-function AuraContainerManagerMixin:UpdateFilters(spellID)
-    if self:ShouldDisable(spellID) then
-        self.c:SetEnabled(false)
-    else
-        self:ApplyFilters(spellID)
-        self.c:SetEnabled(true)
-    end
-end
-
-function AuraContainerManagerMixin:Style()
-    self.fd.StyleFrame(self.auraFrame)
-end
-
-local function CreateAuraContainerManager(fd)
-    local acm = CreateFromMixins(AuraContainerManagerMixin)
-    acm:Initialize(fd)
-    return acm
-end
-
-
---[[--------------------------------------------------------------------------]]--
-
 addon.ButtonManagerMixin = {}
 
 function addon.ButtonManagerMixin:GetActionID()
@@ -240,36 +150,80 @@ function addon.ButtonManagerMixin:GetActionSpellID()
     end
 end
 
-function addon.ButtonManagerMixin:Initialize()
-    self.acm = {}
-    for _, fd in ipairs(FilterDefinitions) do
-        self.acm[fd.name] = CreateAuraContainerManager(fd)
+
+local function IsSpellDisabled(spellID)
+    if not spellID then
+        return true
+    else
+        return not addon.db.profile.abilities[spellID].enable
     end
 end
 
-function addon.ButtonManagerMixin:AssignToButton(button)
+function addon.ButtonManagerMixin:ShouldDisable(fd, spellID)
+    if not self.button:IsVisible() then
+        return true
+    elseif IsSpellDisabled(spellID) then
+        return true
+    elseif not fd.GetEnabled(spellID) then
+        return true
+    end
+end
+
+
+function addon.ButtonManagerMixin:CreateSlot(fd, parent)
+    local options = {
+        sortMethod = AuraContainerSortMethod.ExpirationOnly,
+        sortDirection = AuraContainerSortDirection.Reverse,
+        templateNames = fd.templateNames,
+        initializeFrame = function (f) f:Initialize(parent) end
+    }
+    return fd.AuraContainer:AddAuraSlot(parent:GetName(), "", options)
+end
+
+function addon.ButtonManagerMixin:Initialize(button)
     self.button = button
-    for _, fd in ipairs(FilterDefinitions) do
-        self.acm[fd.name]:AssignToButton(button)
+    self.slotName = button:GetName()
+    self.auraSlots = {}
+    for name, fd in pairs(FilterDefinitions) do
+        self.auraSlots[name] = self:CreateSlot(fd, button)
     end
-end
-
-function addon.ButtonManagerMixin:Reset()
-    self.button = nil
-    for _, fd in ipairs(FilterDefinitions) do
-        self.acm[fd.name]:Reset()
-    end
+    button:HookScript('OnSizeChanged', function () self:SizeToButton() end)
 end
 
 function addon.ButtonManagerMixin:UpdateFilters()
     local spellID = self:GetActionSpellID()
-    for _, auraContainerManager in pairs(self.acm) do
-        auraContainerManager:UpdateFilters(spellID)
+    for name, fd in pairs(FilterDefinitions) do
+        if self:ShouldDisable(fd, spellID) then
+            fd.AuraContainer:SetAuraSlotEnabled(self.slotName, false)
+        else
+            local filterString, candidateFilters = fd.GetFilters(spellID)
+            fd.AuraContainer:SetAuraSlotFilterString(self.slotName, filterString)
+            fd.AuraContainer:SetAuraSlotCandidateFilters(self.slotName, candidateFilters)
+            fd.AuraContainer:SetAuraSlotEnabled(self.slotName, true)
+        end
     end
 end
 
 function addon.ButtonManagerMixin:Style()
-    for _, auraContainerManager in pairs(self.acm) do
-        auraContainerManager:Style()
+    for name, fd in pairs(FilterDefinitions) do
+        fd.StyleFrame(self.auraSlots[name])
+    end
+end
+
+function addon.ButtonManagerMixin:SizeToButton()
+    if addon.IsModifyAllowed() then
+        for _, slot in pairs(self.auraSlots) do
+            slot:SizeToButton(self.button)
+        end
+    else
+        addon.QueueResizeAll()
+    end
+end
+
+-- Create the AuraContainers before PLAYER_LOGIN
+do
+    for _, fd in pairs(FilterDefinitions) do
+        fd.AuraContainer = CreateFrame('AuraContainer', nil, nil, 'CustomAuraContainerTemplate')
+        fd.AuraContainer:SetUnit(fd.unit)
     end
 end

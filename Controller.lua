@@ -101,52 +101,37 @@ local UpdateAllAurasEvents = {
 
 addon.Controller = CreateFrame('Frame')
 
--- Try to handle the fact that you can't create CustomAuraContainerTemplate at
--- PLAYER_LOGIN during various lockdowns, but you can reparent them, setpoint
--- them and do various other things to configure them.
---
--- Create the maximum number required up front in an object pool, so they can
--- be Aquire()d later in the game loading process.
+local ButtonManagersByActionButton = {}
 
-local function CreateButtonManager()
+local function CreateButtonManager(button)
     local bm = CreateFromMixins(addon.ButtonManagerMixin)
-    bm:Initialize()
+    bm:Initialize(button)
     return bm
 end
 
-local function ResetButtonManager(_, bm)
-    bm:Reset()
-end
-
 function addon.Controller:CreateButtonManagers()
-    local start = debugprofilestop()
-    self.buttonManagerPool = CreateObjectPool(CreateButtonManager, ResetButtonManager)
-    print(string.format("CreateObjectPool: %.1fms", debugprofilestop() - start))
-    for _ = 1, MAX_ACTIONS do
-        self.buttonManagerPool:Acquire()
-    end
-    print(string.format("Acquire: %.1fms", debugprofilestop() - start))
-    self.buttonManagerPool:ReleaseAll()
-    print(string.format("Releaseall: %.1fms", debugprofilestop() - start))
-end
-
-function addon.Controller:AssignButtonManagers()
-    self.buttonManagerPool:ReleaseAll()
     for button in EnumerateActionButtons() do
-        local bm = self.buttonManagerPool:Acquire()
-        bm:AssignToButton(button)
+        if not ButtonManagersByActionButton[button] then
+            ButtonManagersByActionButton[button] = CreateButtonManager(button)
+        end
     end
 end
 
 function addon.Controller:UpdateOverlayFilters()
-    for buttonManager in self.buttonManagerPool:EnumerateActive() do
+    for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:UpdateFilters()
     end
 end
 
 function addon.Controller:StyleAllOverlays()
-    for buttonManager in self.buttonManagerPool:EnumerateActive() do
+    for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:Style()
+    end
+end
+
+function addon.Controller:ResizeAllOverlays()
+    for _, buttonManager in pairs(ButtonManagersByActionButton) do
+        buttonManager:ResizeToButton()
     end
 end
 
@@ -154,7 +139,7 @@ function addon.Controller:Initialize()
     self:SetScript('OnEvent', self.OnEvent)
     FrameUtil.RegisterFrameForEvents(self, GetKeysArray(UpdateFiltersEvents))
     FrameUtil.RegisterFrameForEvents(self, GetKeysArray(UpdateAllAurasEvents))
-    self:AssignButtonManagers()
+    self:CreateButtonManagers()
     self:StyleAllOverlays()
     self:UpdateOverlayFilters()
 end

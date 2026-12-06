@@ -43,6 +43,7 @@ function addon.Core:Initialize()
 end
 
 local needsStyle = false
+local needsResize = false
 
 function addon.Core:OnEvent(event, ...)
     if event == 'PLAYER_LOGIN' then
@@ -52,11 +53,21 @@ function addon.Core:OnEvent(event, ...)
         addon.Controller:UpdateOverlayFilters()
     elseif event == 'ADDON_RESTRICTION_STATE_CHANGED' then
         -- local type, state = ...
-        if needsStyle and addon.IsModifyAllowed() then
-            addon.Controller:StyleAllOverlays()
-            needsStyle = false
+        if addon.IsModifyAllowed() then
+            if needsStyle then
+                addon.Controller:StyleAllOverlays()
+                needsStyle = false
+            end
+            if needsResize then
+                addon.Controller:ResizeAllOverlays()
+                needsResize = false
+            end
         end
     end
+end
+
+function addon.QueueResizeAll()
+    needsResize = true
 end
 
 function addon.OnOptionsChanged()
@@ -68,11 +79,9 @@ function addon.OnOptionsChanged()
     addon.Controller:UpdateOverlayFilters()
 end
 
--- PLAYER_LOGIN is too late for creating AuraContainer during restrictions
 do
     addon.Core:SetScript('OnEvent', addon.Core.OnEvent)
     addon.Core:RegisterEvent('PLAYER_LOGIN')
-    addon.Controller:CreateButtonManagers()
 end
 
 --@debug@

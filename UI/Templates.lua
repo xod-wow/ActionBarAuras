@@ -54,7 +54,9 @@ local function FontFlagsMenuGenerate(owner, rootDescription)
     rootDescription:CreateRadio("None", IsSelected, SetSelected, "")
     rootDescription:CreateRadio("Slug", IsSelected, SetSelected, "SLUG")
     rootDescription:CreateRadio("Outline", IsSelected, SetSelected, "OUTLINE")
+    rootDescription:CreateRadio("Shadow", IsSelected, SetSelected, "SHADOW")
     rootDescription:CreateRadio("Outline+Slug", IsSelected, SetSelected, "OUTLINE,SLUG")
+    rootDescription:CreateRadio("Shadow+Slug", IsSelected, SetSelected, "SHADOW,SLUG")
 end
 
 function addon.SelectFontMixin:Trigger()
