@@ -72,7 +72,7 @@ end
 
 function addon.OnOptionsChanged()
     if addon.IsModifyAllowed() then
-        addon.Controller:StyleAllOverlays()
+        addon.Controller:StyleAll()
     else
         needsStyle = true
     end
