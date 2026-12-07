@@ -111,14 +111,22 @@ function addon.CorePanelMixin:Setup()
             addon.OnOptionsChanged()
         end)
 
-    local buff = p.overlay.color.buff
+    local buff = p.color.buff
     self.BuffColor.Color:SetVertexColor(buff.r, buff.g, buff.b, buff.a)
     self.BuffColor.Text:SetTextColor(buff.r, buff.g, buff.b)
     self.BuffColor:SetScript('OnClick', function () self:OpenColorPicker(buff) end)
-    local debuff = p.overlay.color.debuff
+    local debuff = p.color.debuff
     self.DebuffColor.Color:SetVertexColor(debuff.r, debuff.g, debuff.b, debuff.a)
     self.DebuffColor.Text:SetTextColor(debuff.r, debuff.g, debuff.b)
     self.DebuffColor:SetScript('OnClick', function () self:OpenColorPicker(debuff) end)
+    local purge = p.color.purge
+    self.PurgeColor.Color:SetVertexColor(purge.r, purge.g, purge.b, purge.a)
+    self.PurgeColor.Text:SetTextColor(purge.r, purge.g, purge.b)
+    self.PurgeColor:SetScript('OnClick', function () self:OpenColorPicker(purge) end)
+    local soothe = p.color.soothe
+    self.SootheColor.Color:SetVertexColor(soothe.r, soothe.g, soothe.b, soothe.a)
+    self.SootheColor.Text:SetTextColor(soothe.r, soothe.g, soothe.b)
+    self.SootheColor:SetScript('OnClick', function () self:OpenColorPicker(soothe) end)
 end
 
 function addon.CorePanelMixin:UpdateDemo()

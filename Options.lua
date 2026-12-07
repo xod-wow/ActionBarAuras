@@ -18,13 +18,15 @@ local DefaultAbility = {
 
 addon.defaults = {
     profile = {
+        color = {
+            buff    = { r=0.00, g=0.70, b=0.00, a=0.50 },
+            debuff  = { r=1.00, g=0.00, b=0.00, a=0.50 },
+            purge   = { r=0.00, g=0.70, b=0.70, a=0.50 },
+            soothe  = { r=0.70, g=0.70, b=0.00, a=0.50 },
+        },
         overlay = {
             enable = true,
             texture = [[Interface\AddOns\ActionBarAuras\Textures\Overlay]],
-            color = {
-                buff    = { r=0.00, g=0.70, b=0.00, a=0.50 },
-                debuff  = { r=1.00, g=0.00, b=0.00, a=0.50 },
-            },
         },
         duration = {
             enable = true,
@@ -43,6 +45,12 @@ addon.defaults = {
             point="TOPLEFT",
             x=3,
             y=-3,
+        },
+        soothe = {
+            enable = true,
+        },
+        purge = {
+            enable = true,
         },
         abilities = {
             ['*'] = DefaultAbility,

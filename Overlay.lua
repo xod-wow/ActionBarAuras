@@ -37,23 +37,15 @@ local function RaiseFrameAboveOther(frame, other)
     frame:SetFrameLevel(level + 1)
 end
 
+
 --[[--------------------------------------------------------------------------]]--
 
 addon.OverlayBaseMixin = {}
 
-function addon.OverlayBaseMixin:SizeToButton(button)
-    self:SetSize(button:GetSize())
-    local parentES = self:GetParent():GetEffectiveScale()
-    local buttonES = button:GetEffectiveScale()
-    self:SetScale(buttonES/parentES)
-end
-
-
---[[--------------------------------------------------------------------------]]--
-
-addon.OverlayAuraMixin = CreateFromMixins(addon.OverlayBaseMixin)
-
-function addon.OverlayAuraMixin:Initialize(button)
+function addon.OverlayBaseMixin:Initialize(button, mixinSettings)
+    if mixinSettings then
+        Mixin(self, mixinSettings)
+    end
     self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)
     self:SizeToButton(button)
@@ -64,8 +56,15 @@ function addon.OverlayAuraMixin:Initialize(button)
     self:Style()
 end
 
--- We're using a faux font flag for a fixed shadow setting
-function addon.OverlayAuraMixin:StyleFontString(fontString, options)
+function addon.OverlayBaseMixin:SizeToButton(button)
+    self:SetSize(button:GetSize())
+    local parentES = self:GetParent():GetEffectiveScale()
+    local buttonES = button:GetEffectiveScale()
+    self:SetScale(buttonES/parentES)
+end
+
+--- We're using a faux font flag for a fixed shadow setting
+function addon.OverlayBaseMixin:StyleFontString(fontString, options)
     if options.fontFlags:contains("SHADOW") then
         local flags = options.fontFlags:gsub(",?SHADOW", "")
         fontString:SetShadowColor(0, 0, 0, 0.8)
@@ -80,20 +79,8 @@ function addon.OverlayAuraMixin:StyleFontString(fontString, options)
     fontString:SetPoint(options.point, self, options.point, options.x, options.y)
 end
 
-function addon.OverlayAuraMixin:Style()
+function addon.OverlayBaseMixin:Style()
     local p = addon.db.profile
-    if p.overlay.enable then
-        if tonumber(p.overlay.texture) or p.overlay.texture:find('\\', nil, true) then
-            self.auraBorder:SetTexture(p.overlay.texture)
-        else
-            self.auraBorder:SetAtlas(p.overlay.texture)
-        end
-        local c = p.overlay.color[self.colorKey]
-        self.auraBorder:SetVertexColor(c.r, c.g, c.b, c.a)
-        self.auraBorder:Show()
-    else
-        self.auraBorder:Hide()
-    end
     if p.duration.enable then
         self:StyleFontString(self.durationText, p.duration)
         self.durationText:Show()
@@ -111,25 +98,40 @@ end
 
 --[[--------------------------------------------------------------------------]]--
 
-addon.OverlayHighlightMixin = CreateFromMixins(addon.OverlayBaseMixin)
+addon.OverlayAuraMixin = CreateFromMixins(addon.OverlayBaseMixin)
 
-function addon.OverlayHighlightMixin:Initialize(button)
-    self:SizeToButton(button)
-    self:SetDurationText(self.durationText, durationTextOptions)
-    self:AddAuraShownAnimation(self.ProcLoop)
-    self:EnableMouse(false)
+function addon.OverlayAuraMixin:Style()
+    addon.OverlayBaseMixin.Style(self)
+
+    local p = addon.db.profile
+    if p.overlay.enable then
+        if tonumber(p.overlay.texture) or p.overlay.texture:find('\\', nil, true) then
+            self.auraBorder:SetTexture(p.overlay.texture)
+        else
+            self.auraBorder:SetAtlas(p.overlay.texture)
+        end
+        local c = p.color[self.colorKey]
+        self.auraBorder:SetVertexColor(c.r, c.g, c.b, c.a)
+        self.auraBorder:Show()
+    else
+        self.auraBorder:Hide()
+    end
 end
 
-function addon.OverlayHighlightMixin:Style()
-    local p = addon.db.profile
-    if p.duration.enable then
-        self.durationText:SetFont(p.stacks.fontFile, p.stacks.fontSize, p.stacks.fontFlags)
-        self.durationText:ClearAllPoints()
-        self.durationText:SetPoint(p.stacks.point, self, p.stacks.point, p.stacks.x, p.stacks.y)
-        self.durationText:Show()
-    else
-        self.durationText:Hide()
-    end
+
+--[[--------------------------------------------------------------------------]]--
+
+addon.OverlayHighlightMixin = CreateFromMixins(addon.OverlayBaseMixin)
+
+function addon.OverlayHighlightMixin:Initialize(button, mixinSettings)
+    addon.OverlayBaseMixin.Initialize(self, button, mixinSettings)
+    self.ProcLoop.FlipAnim:SetTarget(self.ProcLoopFlipbook)
+    self:AddAuraShownAnimation(self.ProcLoop)
+end
+
+function addon.OverlayHighlightMixin:SizeToButton(button)
+    addon.OverlayBaseMixin.SizeToButton(self, button)
+
     local w, h = self:GetSize()
     self.ProcLoopFlipbook:SetSize(w * 1.4, h * 1.4)
 end

@@ -2,14 +2,8 @@
 
     <Script file="Overlay.lua" />
 
-    <Button name="ABAOverlayAuraTemplate" virtual="true">
-        <Mixins>
-            <Mixin key="OverlayAuraMixin" source="local" />
-        </Mixins>
+    <Button name="ABAOverlayBaseTemplate" virtual="true">
         <Layers>
-            <Layer level="ARTWORK">
-                <Texture parentKey="auraBorder" setAllPoints="true" alphaMode="ADD" />
-            </Layer>
             <Layer level="OVERLAY">
                 <FontString parentKey="durationText" inherits="NumberFontNormal" />
                 <FontString parentKey="stacksText" inherits="NumberFontNormal" />
@@ -17,35 +11,31 @@
         </Layers>
     </Button>
 
-    <Button name="ABAOverlayBuffTemplate" inherits="ABAOverlayAuraTemplate" virtual="true">
-        <KeyValues>
-            <KeyValue key="colorKey" value="buff" type="string" />
-        </KeyValues>
+    <Button name="ABAOverlayAuraTemplate" inherits="ABAOverlayBaseTemplate" virtual="true">
+        <Mixins>
+            <Mixin key="OverlayAuraMixin" source="local" />
+        </Mixins>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="auraBorder" setAllPoints="true" alphaMode="ADD" />
+            </Layer>
+        </Layers>
     </Button>
 
-    <Button name="ABAOverlayDebuffTemplate" inherits="ABAOverlayAuraTemplate" virtual="true">
-        <KeyValues>
-            <KeyValue key="colorKey" value="debuff" type="string" />
-        </KeyValues>
-    </Button>
-
-    <Button name="ABAOverlayHighlightTemplate" virtual="true">
+    <Button name="ABAOverlayHighlightTemplate" inherits="ABAOverlayBaseTemplate" virtual="true">
         <Mixins>
             <Mixin key="OverlayHighlightMixin" source="local" />
         </Mixins>
         <Layers>
             <Layer level="ARTWORK">
-                <Texture parentKey="ProcLoopFlipbook" atlas="UI-HUD-ActionBar-Proc-Loop-Flipbook" hidden="true">
+                <Texture parentKey="ProcLoopFlipbook" atlas="rotationhelper_ants_flipbook">
                     <Anchors> <Anchor point="CENTER" /> </Anchors>
                 </Texture>
-            </Layer>
-            <Layer level="OVERLAY">
-                <FontString parentKey="durationText" inherits="NumberFontNormal" />
             </Layer>
         </Layers>
         <Animations>
             <AnimationGroup parentKey="ProcLoop" looping="REPEAT">
-                <FlipBook parentKey="FlipAnim" childKey="ProcLoopFlipbook" duration="1" order="0" flipBookRows="6" flipBookColumns="5" flipBookFrames="30" flipBookFrameWidth="0" flipBookFrameHeight="0" />
+                <FlipBook parentKey="FlipAnim" duration="1" order="0" flipBookRows="6" flipBookColumns="5" flipBookFrames="30" flipBookFrameWidth="0" flipBookFrameHeight="0" />
             </AnimationGroup>
         </Animations>
     </Button>

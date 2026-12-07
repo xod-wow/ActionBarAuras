@@ -24,13 +24,9 @@ local _, addon = ...
 
 local FilterDefinitions = {
     PLAYERBUFF = {
-        name = 'PLAYERBUFF',
         unit = 'player',
-        templateNames = { 'ABAOverlayBuffTemplate' },
-        StyleFrame =
-            function (f)
-                f:Style()
-            end,
+        templateNames = { 'ABAOverlayAuraTemplate' },
+        mixinSettings = { colorKey = "buff" },
         GetEnabled =
             function (_spellID)
                 local canAssist = UnitCanAssist('player', 'player', true, true)
@@ -55,13 +51,9 @@ local FilterDefinitions = {
             end
     },
     TARGETDEBUFF = {
-        name = 'TARGETDEBUFF',
         unit = 'target',
-        templateNames = { 'ABAOverlayDebuffTemplate' },
-        StyleFrame =
-            function (f)
-                f:Style()
-            end,
+        templateNames = { 'ABAOverlayAuraTemplate' },
+        mixinSettings = { colorKey = "debuff" },
         GetEnabled =
             function (_spellID)
                 local canAssist = UnitCanAssist('player', 'target', true, true)
@@ -74,15 +66,16 @@ local FilterDefinitions = {
                 return 'HARMFUL|PLAYER', candidateFilters
             end
     },
---[[
-    TARGETSTEAL = {
-        name = 'TARGETSTEAL',
+--@debug@
+    TARGETPURGE = {
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
-        StyleFrame =
-            function (f) f:Style() end,
+        mixinSettings = { colorKey = "purge" },
         GetEnabled =
             function (spellID)
+                if not addon.db.profile.purge.enable then
+                    return false
+                end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
                 if canAssist then
                     return false
@@ -91,19 +84,20 @@ local FilterDefinitions = {
                 end
             end,
         GetFilters =
-            function (spellID)
+            function (_spellID)
                 local candidateFilters = { isHelpful = true, isStealable = true }
                 return 'HELPFUL', candidateFilters
             end,
     },
-    TARGETSOOTH = {
-        name = 'TARGETSOOTHE',
+    TARGETSOOTHE = {
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
-        StyleFrame =
-            function (f) f:Style() end,
+        mixinSettings = { colorKey = "soothe" },
         GetEnabled =
             function (spellID)
+                if not addon.db.profile.soothe.enable then
+                    return false
+                end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
                 if canAssist then
                     return false
@@ -112,7 +106,7 @@ local FilterDefinitions = {
                 end
             end,
         GetFilters =
-            function (spellID)
+            function (_spellID)
                 local candidateFilters = {
                     isHelpful = true,
                     includeDispelTypes = { Enrage = true }
@@ -120,7 +114,7 @@ local FilterDefinitions = {
                 return 'HELPFUL', candidateFilters
             end,
     },
-]]
+--@end-debug@
 }
 
 
@@ -175,7 +169,7 @@ function addon.ButtonManagerMixin:CreateSlot(fd, parent)
         sortMethod = AuraContainerSortMethod.ExpirationOnly,
         sortDirection = AuraContainerSortDirection.Reverse,
         templateNames = fd.templateNames,
-        initializeFrame = function (f) f:Initialize(parent) end
+        initializeFrame = function (f) f:Initialize(parent, fd.mixinSettings) end
     }
     return fd.AuraContainer:AddAuraSlot(parent:GetName(), "", options)
 end
@@ -205,8 +199,8 @@ function addon.ButtonManagerMixin:UpdateFilters()
 end
 
 function addon.ButtonManagerMixin:Style()
-    for name, fd in pairs(FilterDefinitions) do
-        fd.StyleFrame(self.auraSlots[name])
+    for _, slot in pairs(self.auraSlots) do
+        slot:Style()
     end
 end
 

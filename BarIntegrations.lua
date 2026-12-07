@@ -42,7 +42,7 @@ end
 
 local function InitializeDominos()
     for actionButton in Dominos.ActionButtons:GetAll() do
-        GenericInitButton(button)
+        GenericInitButton(actionButton)
     end
     hooksecurefunc(Dominos.ActionButton, 'OnCreate', GenericInitButton)
 end
