@@ -134,7 +134,7 @@ function addon.ButtonManagerMixin:GetActionSpellID()
     elseif actionType == "item" then
         local _, spellID = C_Item.GetItemSpell(id)
         return spellID
-    elseif actionType == "macro" and actionSubType == "item" then
+    elseif actionType == "macro" and actionSubType == "item" and actionID then
         local actionName = GetActionText(actionID)
         local _, link = GetMacroItem(actionName)
         if link then
