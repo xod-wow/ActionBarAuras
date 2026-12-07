@@ -129,6 +129,12 @@ function addon.OverlayHighlightMixin:Initialize(button, mixinSettings)
     self:AddAuraShownAnimation(self.ProcLoop)
 end
 
+function addon.OverlayHighlightMixin:Style()
+    addon.OverlayBaseMixin.Style(self)
+    local c = addon.db.profile.color[self.colorKey]
+    self.ProcLoopFlipbook:SetVertexColor(c.r, c.g, c.b, c.a)
+end
+
 function addon.OverlayHighlightMixin:SizeToButton(button)
     addon.OverlayBaseMixin.SizeToButton(self, button)
 
