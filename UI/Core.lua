@@ -135,11 +135,11 @@ function addon.CorePanelMixin:Setup()
 end
 
 function addon.CorePanelMixin:UpdateDemo()
-    self.DemoBuffOverlay:Style()
-    self.DemoDebuffOverlay:Style()
+    self.DemoBuff.Overlay:Style()
+    self.DemoDebuff.Overlay:Style()
 --@debug@
-    self.DemoPurgeOverlay:Style()
-    self.DemoSootheOverlay:Style()
+    self.DemoPurge.Overlay:Style()
+    self.DemoSoothe.Overlay:Style()
 --@end-debug@
 end
 
@@ -159,18 +159,18 @@ function addon.CorePanelMixin:OnLoad()
             return true
         end
 
-    self.DemoBuff:SetTexture(135992)
-    self.DemoBuffOverlay:InitializeDemo(self.DemoBuff)
+    self.DemoBuff:SetNormalTexture(135992)
+    self.DemoBuff.Overlay:InitializeDemo(self.DemoBuff)
 
-    self.DemoDebuff:SetTexture(136118)
-    self.DemoDebuffOverlay:InitializeDemo(self.DemoDebuff)
+    self.DemoDebuff:SetNormalTexture(136118)
+    self.DemoDebuff.Overlay:InitializeDemo(self.DemoDebuff)
 
 --@debug@
-    self.DemoPurge:SetTexture(135729)
-    self.DemoPurgeOverlay:InitializeDemo(self.DemoPurge)
+    self.DemoPurge:SetNormalTexture(135729)
+    self.DemoPurge.Overlay:InitializeDemo(self.DemoPurge)
 
-    self.DemoSoothe:SetTexture(132163)
-    self.DemoSootheOverlay:InitializeDemo(self.DemoSoothe)
+    self.DemoSoothe:SetNormalTexture(132163)
+    self.DemoSoothe.Overlay:InitializeDemo(self.DemoSoothe)
 --@debug@
 
     _G["SLASH_"..addonName.."1"] = "/aba"

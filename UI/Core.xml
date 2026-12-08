@@ -24,63 +24,53 @@
                     <Anchor point="TOP" y="-50"/>
                 </Anchors>
             </Texture>
-            <Texture parentKey="DemoBuff">
-                <Size x="45" y="45" />
-                <Anchors>
-                    <Anchor point="TOPRIGHT" x="-24" y="-72" />
-                </Anchors>
-            </Texture>
-            <Texture parentKey="DemoDebuff">
-                <Size x="45" y="45" />
-                <Anchors>
-                    <Anchor point="TOP" relativeKey="$parent.DemoBuff" relativePoint="BOTTOM" y="-12" />
-                </Anchors>
-            </Texture>
-<!--@debug@-->
-            <Texture parentKey="DemoPurge">
-                <Size x="45" y="45" />
-                <Anchors>
-                    <Anchor point="TOP" relativeKey="$parent.DemoDebuff" relativePoint="BOTTOM" y="-12" />
-                </Anchors>
-            </Texture>
-            <Texture parentKey="DemoSoothe">
-                <Size x="45" y="45" />
-                <Anchors>
-                    <Anchor point="TOP" relativeKey="$parent.DemoPurge" relativePoint="BOTTOM" y="-12" />
-                </Anchors>
-            </Texture>
-<!--@end-debug@-->
         </Layer>
     </Layers>
     <Frames>
-        <Button parentKey="DemoBuffOverlay" inherits="ABAOverlayAuraTemplate">
-            <KeyValues> <KeyValue key="optionKey" value="buff" type="string" /> </KeyValues>
+        <Button parentKey="DemoBuff">
+            <Size x="45" y="45" />
             <Anchors>
-                <Anchor point="TOPLEFT" relativeKey="$parent.DemoBuff" />
-                <Anchor point="BOTTOMRIGHT" relativeKey="$parent.DemoBuff" />
+                <Anchor point="TOPRIGHT" x="-24" y="-72" />
             </Anchors>
+            <Frames>
+                <Frame parentKey="Overlay" inherits="ABAOverlayAuraTemplate">
+                    <KeyValues> <KeyValue key="optionKey" value="buff" type="string" /> </KeyValues>
+                </Frame>
+            </Frames>
         </Button>
-        <Button parentKey="DemoDebuffOverlay" inherits="ABAOverlayAuraTemplate">
-            <KeyValues> <KeyValue key="optionKey" value="debuff" type="string" /> </KeyValues>
+        <Button parentKey="DemoDebuff">
+            <Size x="45" y="45" />
             <Anchors>
-                <Anchor point="TOPLEFT" relativeKey="$parent.DemoDebuff" />
-                <Anchor point="BOTTOMRIGHT" relativeKey="$parent.DemoDebuff" />
+                <Anchor point="TOP" relativeKey="$parent.DemoBuff" relativePoint="BOTTOM" y="-12" />
             </Anchors>
+            <Frames>
+                <Frame parentKey="Overlay" inherits="ABAOverlayAuraTemplate">
+                    <KeyValues> <KeyValue key="optionKey" value="debuff" type="string" /> </KeyValues>
+                </Frame>
+            </Frames>
         </Button>
 <!--@debug@-->
-        <Button parentKey="DemoPurgeOverlay" inherits="ABAOverlayHighlightTemplate">
-            <KeyValues> <KeyValue key="optionKey" value="purge" type="string" /> </KeyValues>
+        <Button parentKey="DemoPurge">
+            <Size x="45" y="45" />
             <Anchors>
-                <Anchor point="TOPLEFT" relativeKey="$parent.DemoPurge" />
-                <Anchor point="BOTTOMRIGHT" relativeKey="$parent.DemoPurge" />
+                <Anchor point="TOP" relativeKey="$parent.DemoDebuff" relativePoint="BOTTOM" y="-12" />
             </Anchors>
+            <Frames>
+                <Frame parentKey="Overlay" inherits="ABAOverlayHighlightTemplate">
+                    <KeyValues> <KeyValue key="optionKey" value="purge" type="string" /> </KeyValues>
+                </Frame>
+            </Frames>
         </Button>
-        <Button parentKey="DemoSootheOverlay" inherits="ABAOverlayHighlightTemplate">
-            <KeyValues> <KeyValue key="optionKey" value="soothe" type="string" /> </KeyValues>
+        <Button parentKey="DemoSoothe">
+            <Size x="45" y="45" />
             <Anchors>
-                <Anchor point="TOPLEFT" relativeKey="$parent.DemoSoothe" />
-                <Anchor point="BOTTOMRIGHT" relativeKey="$parent.DemoSoothe" />
+                <Anchor point="TOP" relativeKey="$parent.DemoPurge" relativePoint="BOTTOM" y="-12" />
             </Anchors>
+            <Frames>
+                <Frame parentKey="Overlay" inherits="ABAOverlayHighlightTemplate">
+                    <KeyValues> <KeyValue key="optionKey" value="soothe" type="string" /> </KeyValues>
+                </Frame>
+            </Frames>
         </Button>
 <!--@end-debug@-->
     </Frames>
