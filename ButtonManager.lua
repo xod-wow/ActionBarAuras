@@ -26,7 +26,7 @@ local FilterDefinitions = {
     PLAYERBUFF = {
         unit = 'player',
         templateNames = { 'ABAOverlayAuraTemplate' },
-        mixinSettings = { colorKey = "buff" },
+        optionKey = 'buff',
         GetEnabled =
             function (_spellID)
                 local canAssist = UnitCanAssist('player', 'player', true, true)
@@ -53,7 +53,7 @@ local FilterDefinitions = {
     TARGETDEBUFF = {
         unit = 'target',
         templateNames = { 'ABAOverlayAuraTemplate' },
-        mixinSettings = { colorKey = "debuff" },
+        optionKey = 'debuff',
         GetEnabled =
             function (_spellID)
                 local canAssist = UnitCanAssist('player', 'target', true, true)
@@ -70,7 +70,7 @@ local FilterDefinitions = {
     TARGETPURGE = {
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
-        mixinSettings = { colorKey = "purge" },
+        optionKey = 'purge',
         GetEnabled =
             function (spellID)
                 if not addon.db.profile.purge.enable then
@@ -92,7 +92,7 @@ local FilterDefinitions = {
     TARGETSOOTHE = {
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
-        mixinSettings = { colorKey = "soothe" },
+        optionKey = 'soothe',
         GetEnabled =
             function (spellID)
                 if not addon.db.profile.soothe.enable then
@@ -169,7 +169,11 @@ function addon.ButtonManagerMixin:CreateSlot(fd, parent)
         sortMethod = AuraContainerSortMethod.ExpirationOnly,
         sortDirection = AuraContainerSortDirection.Reverse,
         templateNames = fd.templateNames,
-        initializeFrame = function (f) f:Initialize(parent, fd.mixinSettings) end
+        initializeFrame =
+            function (f)
+                f.optionKey = fd.optionKey
+                f:Initialize(parent)
+            end
     }
     return fd.AuraContainer:AddAuraSlot(parent:GetName(), "", options)
 end

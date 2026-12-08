@@ -42,10 +42,7 @@ end
 
 addon.OverlayBaseMixin = {}
 
-function addon.OverlayBaseMixin:Initialize(button, mixinSettings)
-    if mixinSettings then
-        Mixin(self, mixinSettings)
-    end
+function addon.OverlayBaseMixin:Initialize(button)
     self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)
     self:SizeToButton(button)
@@ -54,6 +51,42 @@ function addon.OverlayBaseMixin:Initialize(button, mixinSettings)
     self:EnableMouse(false)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
     self:Style()
+end
+
+function addon.OverlayBaseMixin:InitializeDemo(button)
+    self:SetPoint("CENTER", button)
+    self:SizeToButton(button)
+
+    self.durationBinding = C_DurationUtil.CreateDurationTextBinding()
+    self.durationBinding:SetFontString(self.durationText)
+    self.durationBinding:SetTextColorCurve(AuraColorCurve, Enum.DurationTextBindingProperty.RemainingDuration)
+    self.durationBinding:SetFormatter(AuraDurationFormatter)
+
+    local duration = C_DurationUtil.CreateDuration()
+    self.durationBinding:SetDuration(duration)
+
+    local function OnUpdate()
+        if duration:HasExpired() then
+            duration:SetTimeFromStart(GetTime(), 15)
+        end
+    end
+
+    local function OnShow()
+        self.durationBinding:Enable()
+        self:SetScript('OnUpdate', OnUpdate)
+    end
+
+    local function OnHide()
+        self.durationBinding:Disable()
+        self:SetScript('OnUpdate', nil)
+    end
+
+    self:HookScript('OnShow', OnShow)
+    self:HookScript('OnHide', OnHide)
+
+    self.stacksText:SetFormattedText("%d", math.random(4) + 1)
+
+    PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
 end
 
 function addon.OverlayBaseMixin:SizeToButton(button)
@@ -110,7 +143,7 @@ function addon.OverlayAuraMixin:Style()
         else
             self.auraBorder:SetAtlas(p.overlay.texture)
         end
-        local c = p.color[self.colorKey]
+        local c = p[self.optionKey].color
         self.auraBorder:SetVertexColor(c.r, c.g, c.b, c.a)
         self.auraBorder:Show()
     else
@@ -123,21 +156,31 @@ end
 
 addon.OverlayHighlightMixin = CreateFromMixins(addon.OverlayBaseMixin)
 
-function addon.OverlayHighlightMixin:Initialize(button, mixinSettings)
-    addon.OverlayBaseMixin.Initialize(self, button, mixinSettings)
+function addon.OverlayHighlightMixin:Initialize(button)
+    addon.OverlayBaseMixin.Initialize(self, button)
     self.ProcLoop.FlipAnim:SetTarget(self.ProcLoopFlipbook)
     self:AddAuraShownAnimation(self.ProcLoop)
 end
 
+function addon.OverlayHighlightMixin:InitializeDemo(button)
+    addon.OverlayBaseMixin.InitializeDemo(self, button)
+    self.ProcLoop.FlipAnim:SetTarget(self.ProcLoopFlipbook)
+    self:HookScript('OnShow', function () self.ProcLoop:Play() end)
+    self:HookScript('OnHide', function () self.ProcLoop:Stop() end)
+end
+
 function addon.OverlayHighlightMixin:Style()
     addon.OverlayBaseMixin.Style(self)
-    local c = addon.db.profile.color[self.colorKey]
+    local c = addon.db.profile[self.optionKey].color
     self.ProcLoopFlipbook:SetVertexColor(c.r, c.g, c.b, c.a)
 end
 
 function addon.OverlayHighlightMixin:SizeToButton(button)
     addon.OverlayBaseMixin.SizeToButton(self, button)
 
+    -- The atlas has a bunch of empty space around the elements and needs to be
+    -- scaled up to overlap the border of the button. I suspect it is one pixel
+    -- offset too, but this looks good enough.
     local w, h = self:GetSize()
-    self.ProcLoopFlipbook:SetSize(w * 1.4, h * 1.4)
+    self.ProcLoopFlipbook:SetSize(w * 1.5, h * 1.5)
 end

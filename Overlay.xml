@@ -28,7 +28,7 @@
         </Mixins>
         <Layers>
             <Layer level="ARTWORK">
-                <Texture parentKey="ProcLoopFlipbook" atlas="rotationhelper_ants_flipbook">
+                <Texture parentKey="ProcLoopFlipbook" atlas="VisualAlert_Ants_Flipbook">
                     <Anchors> <Anchor point="CENTER" /> </Anchors>
                 </Texture>
             </Layer>
