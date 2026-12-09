@@ -102,14 +102,10 @@ end
 -- EUI and EUIStandaloneActionBars ---------------------------------------------
 
 local function InitializeEUI()
-    local i = 0
-    while true do
-        i = i + 1
+    for i = 1, 180 do
         local actionButton = _G["EABButton"..i]
         if actionButton then
             GenericInitButton(actionButton)
-        else
-            break
         end
     end
 end
