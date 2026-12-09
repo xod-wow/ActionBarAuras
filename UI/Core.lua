@@ -171,7 +171,7 @@ function addon.CorePanelMixin:OnLoad()
 
     self.DemoSoothe:SetNormalTexture(132163)
     self.DemoSoothe.Overlay:InitializeDemo(self.DemoSoothe)
---@debug@
+--@end-debug@
 
     _G["SLASH_"..addonName.."1"] = "/aba"
 end
