@@ -132,10 +132,10 @@ function addon.InitializeBarIntegrations()
     -- LibActionButton with a suffix added to the name.
     for name, lib in LibStub:IterateLibraries() do
         if name:startswith('LibActionButton-1.0') then
---            if next(lib:GetAllButtons()) ~= nil then
-                InitializeLAB(lib)
-                return
---            end
+            InitializeLAB(lib)
+            -- The presence of LibActionButton does not necessarily mean that
+            -- something else has taken over providing all the action bars.
+            -- So we have to *not* return and also overlay the Blizzard bars.
         end
     end
 
