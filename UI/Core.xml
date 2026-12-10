@@ -84,7 +84,7 @@
         </Layer>
     </Layers>
     <Frames>
-        <CheckButton parentKey="StacksEnable" inherits="ABACheckButtonTemplate" text="Enable">
+        <CheckButton parentKey="StacksEnable" inherits="ABACheckButtonTemplate" text="Show">
             <Anchors>
                 <Anchor point="TOPLEFT" relativeKey="$parent.StacksHeader" relativePoint="BOTTOMLEFT" x="8" y="-8" />
             </Anchors>
@@ -113,7 +113,7 @@
         </Layer>
     </Layers>
     <Frames>
-        <CheckButton parentKey="DurationEnable" inherits="ABACheckButtonTemplate" text="Enable">
+        <CheckButton parentKey="DurationEnable" inherits="ABACheckButtonTemplate" text="Show">
             <Anchors>
                 <Anchor point="TOPLEFT" relativeKey="$parent.DurationHeader" relativePoint="BOTTOMLEFT" x="8" y="-8" />
             </Anchors>
@@ -214,7 +214,7 @@
                     <Anchor point="LEFT" x="8" />
                     <Anchor point="RIGHT" x="-108" />
                     <Anchor point="TOP" relativeKey="$parent.TexturesHeader" relativePoint="BOTTOM" y="-4" />
-                    <Anchor point="BOTTOM" relativeKey="$parent.OverlayEnable" y="-12" />
+                    <Anchor point="BOTTOM" relativeKey="$parent.OverlayEnable" y="-4" />
                 </Anchors>
                 <Color r="0" g="0" b="0" a="0.4" />
             </Texture>

@@ -1,5 +1,6 @@
 exclude_files = {
     ".luacheckrc",
+    ".release/",
     "Tests/",
     "Libs/",
 }
@@ -27,6 +28,7 @@ read_globals = {
     'C_AddOns',
     'C_CooldownViewer',
     'C_CurveUtil',
+    'C_DurationUtil',
     'C_Item',
     'C_RestrictedActions',
     'C_Spell',
@@ -57,6 +59,7 @@ read_globals = {
     'GetKeysArray',
     'GetMacroItem',
     'GetPhysicalScreenSize',
+    'GetTime',
     'GetValuesArray',
     'hooksecurefunc',
     'InCombatLockdown',
