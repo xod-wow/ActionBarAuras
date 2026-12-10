@@ -4,7 +4,7 @@
 ## Version: @project-version@
 ## Author: Xodiv-Nagrand
 ## Email: mib@post.com
-## OptionalDeps: Bartender4, Dominos, EllesmereUI, EUIStandaloneActionBars
+## OptionalDeps: Dominos, EllesmereUI, EUIStandaloneActionBars
 ## SavedVariables: ActionBarAurasDB
 ## X-Curse-Project-ID: 1671541
 
@@ -19,6 +19,7 @@ Data\HostileDispel.lua
 Data\RaidBuff.lua
 
 LinkedSpells.lua
+BarIntegrations.lua
 ButtonManager.lua
 Controller.lua
 Core.lua
