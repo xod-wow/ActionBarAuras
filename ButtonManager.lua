@@ -29,12 +29,11 @@ local FilterDefinitions = {
         optionKey = 'buff',
         GetEnabled =
             function (_spellID)
-                local canAssist = UnitCanAssist('player', 'player', true, true)
-                if canAssist then
-                    return true
-                else
+                if not addon.db.profile.buff.enable then
                     return false
                 end
+                local canAssist = UnitCanAssist('player', 'player', true, true)
+                return canAssist == true
             end,
         GetFilters =
             function (spellID)
@@ -56,6 +55,9 @@ local FilterDefinitions = {
         optionKey = 'debuff',
         GetEnabled =
             function (_spellID)
+                if not addon.db.profile.debuff.enable then
+                    return false
+                end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
                 return canAssist == false
             end,
@@ -77,11 +79,7 @@ local FilterDefinitions = {
                     return false
                 end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
-                if canAssist then
-                    return false
-                else
-                    addon.IsHostileDispel(spellID)
-                end
+                return not canAssist and addon.IsHostileDispel(spellID)
             end,
         GetFilters =
             function (_spellID)
@@ -99,11 +97,7 @@ local FilterDefinitions = {
                     return false
                 end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
-                if canAssist then
-                    return false
-                else
-                    addon.IsDeenrage(spellID)
-                end
+                return not canAssist and addon.IsDeenrage(spellID)
             end,
         GetFilters =
             function (_spellID)
