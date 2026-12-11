@@ -17,7 +17,9 @@ local function GenericInitButton(actionButton)
     if not bm.isHooked then
         bm.GetActionID = GenericGetActionID
         bm.GetActionInfo = GenericGetActionInfo
-        hooksecurefunc(actionButton, 'UpdateAction', function () bm:UpdateFilters() end)
+        local function UpdateFilters() bm:UpdateFilters() end
+        hooksecurefunc(actionButton, 'UpdateAction', UpdateFilters)
+        actionButton:HookScript('OnHide', UpdateFilters)
         bm.isHooked = true
         bm:UpdateFilters()
     end
@@ -28,6 +30,11 @@ end
 
 -- The OverrideActionButtons have the same action (ID) as the main buttons and
 -- we don't want to handle them.
+--
+-- For slightly more efficiency it might be nice to only init buttons on
+-- enabled bars, and create new overlays if the bars get shown in the
+-- ActionBarShownSettingUpdated callback. It would require an IsModifyAllowed
+-- check + schedule though.
 
 local function InitializeBlizzard()
     for _, actionButton in pairs(ActionBarButtonEventsFrame.frames) do
@@ -71,7 +78,7 @@ local function LABInitButton(event, actionButton)
     local bm = addon.Controller:CreateButtonManager(actionButton)
     bm.GetActionID = LABGetActionID
     bm.GetActionInfo = LABGetActionInfo
-    bm:UpdateFilters()
+    actionButton:HookScript('OnHide', function () bm:UpdateFilters() end)
     -- Only call for dynamically created buttons, at Initialize() time the
     -- UnitState hasn't be set up yet and will error due to missing units.
     if event ~= nil then bm:UpdateFilters() end
@@ -81,7 +88,7 @@ end
 -- fires OnButtonUpdate in the middle, so we get Update before Create,
 -- hence the "if".
 
-local function LABButtonUpdate(_event, actionButton)
+local function LABUpdateButton(_event, actionButton)
     local bm = addon.Controller:GetButtonManager(actionButton)
     if bm then bm:UpdateFilters() end
 end
@@ -95,7 +102,7 @@ end
 local function InitializeLAB(lib)
     LABInitAllButtons(lib)
     lib.RegisterCallback(addon, 'OnButtonCreated', LABInitButton)
-    lib.RegisterCallback(addon, 'OnButtonUpdate', LABButtonUpdate)
+    lib.RegisterCallback(addon, 'OnButtonUpdate', LABUpdateButton)
 end
 
 
