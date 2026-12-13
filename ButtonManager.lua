@@ -148,9 +148,7 @@ local function IsSpellDisabled(spellID)
 end
 
 function addon.ButtonManagerMixin:ShouldDisable(fd, spellID)
-    if not self.button:IsVisible() then
-        return true
-    elseif IsSpellDisabled(spellID) then
+    if IsSpellDisabled(spellID) then
         return true
     elseif not fd.GetEnabled(spellID) then
         return true
@@ -180,12 +178,16 @@ function addon.ButtonManagerMixin:Initialize(button)
         self.auraSlots[name] = self:CreateSlot(fd, button)
     end
     button:HookScript('OnSizeChanged', function () self:SizeToButton() end)
+    button:HookScript('OnHide', function () self:UpdateFilters() end)
 end
 
 function addon.ButtonManagerMixin:UpdateFilters()
+    local isVisible = self.button:IsVisible()
     local spellID = self:GetActionSpellID()
     for _, fd in pairs(FilterDefinitions) do
-        if self:ShouldDisable(fd, spellID) then
+        if not isVisible or spellID == nil then
+            fd.AuraContainer:SetAuraSlotEnabled(self.slotName, false)
+        elseif self:ShouldDisable(fd, spellID) then
             fd.AuraContainer:SetAuraSlotEnabled(self.slotName, false)
         else
             local filterString, candidateFilters = fd.GetFilters(spellID)

@@ -87,7 +87,6 @@ local function LABInitButton(event, actionButton)
     local bm = addon.Controller:CreateButtonManager(actionButton)
     bm.GetActionID = LABGetActionID
     bm.GetActionInfo = LABGetActionInfo
-    actionButton:HookScript('OnHide', function () bm:UpdateFilters() end)
     -- Only call for dynamically created buttons, at Initialize() time the
     -- UnitState hasn't be set up yet and will error due to missing units.
     if event ~= nil then bm:UpdateFilters() end
