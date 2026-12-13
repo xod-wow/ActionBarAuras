@@ -17,28 +17,37 @@ local function GenericInitButton(actionButton)
     if not bm.isHooked then
         bm.GetActionID = GenericGetActionID
         bm.GetActionInfo = GenericGetActionInfo
-        local function UpdateFilters() bm:UpdateFilters() end
-        hooksecurefunc(actionButton, 'UpdateAction', UpdateFilters)
-        actionButton:HookScript('OnHide', UpdateFilters)
-        bm.isHooked = true
+        hooksecurefunc(actionButton, 'UpdateAction', function () bm:UpdateFilters() end)
         bm:UpdateFilters()
+        bm.isHooked = true
     end
 end
 
 
--- Blizzard Retail -------------------------------------------------------------
+-- Blizzard --------------------------------------------------------------------
 
--- The OverrideActionButtons have the same action (ID) as the main buttons and
--- we don't want to handle them.
+-- It is possible to only init visible bars and register for the proxy setting
+-- to initialize later, but the performance increase is almost certainly not
+-- worth bothering with.
 --
--- For slightly more efficiency it might be nice to only init buttons on
--- enabled bars, and create new overlays if the bars get shown in the
--- ActionBarShownSettingUpdated callback. It would require an IsModifyAllowed
--- check + schedule though.
+-- local setting = "PROXY_SHOW_ACTIONBAR_"..i
+-- isVisible = Settings.GetValue(setting)
+-- Settings.SetOnValueChangedCallback(setting, function () end)
+
+local BlizzardActionBars = {
+    MainActionBar,
+    MultiBarBottomLeft,
+    MultiBarBottomRight,
+    MultiBarRight,
+    MultiBarLeft,
+    MultiBar5,
+    MultiBar6,
+    MultiBar7,
+}
 
 local function InitializeBlizzard()
-    for _, actionButton in pairs(ActionBarButtonEventsFrame.frames) do
-        if actionButton:GetName():sub(1,8) ~= 'Override' then
+    for _, actionBar in ipairs(BlizzardActionBars) do
+        for _, actionButton in ipairs(actionBar.actionButtons) do
             GenericInitButton(actionButton)
         end
     end
