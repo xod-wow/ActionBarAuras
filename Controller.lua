@@ -37,7 +37,7 @@ end
 
 function addon.Controller:ResizeAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
-        buttonManager:ResizeToButton()
+        buttonManager:SizeToButton()
     end
 end
 
