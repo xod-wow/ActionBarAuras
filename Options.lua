@@ -64,4 +64,18 @@ addon.defaults = {
 
 function addon.InitializeOptions()
     addon.db = LibStub("AceDB-3.0"):New("ActionBarAurasDB", addon.defaults, true)
+
+    -- If the font you had chosen disappears FontString:SetFont() throws a lua
+    -- exception instead of behaving nicely (weirdly, EditBox:SetFont() behaves
+    -- nicely). Check and replace the fonts with the default if they are no
+    -- longer available.
+
+    local tester = UIParent:CreateFontString()
+    for _, k in ipairs({ 'duration', 'stacks' }) do
+        local o = addon.db.profile[k]
+        local ok = pcall(tester.SetFontString, tester, o.fontFile, fontSize, fontFlags)
+        if not ok then
+            o.fontFile = fontFile
+        end
+    end
 end
