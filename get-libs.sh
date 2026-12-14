@@ -158,11 +158,19 @@ fetch_repo () {
 
 
 get_libs | while read dir repotype uri path; do
+    if [ -n "$path" ]; then
+        pathdest="$dir"
+        dir="$dir.git"
+    fi
     if [ -d $dir ]; then
         echo "Updating $dir"
         update_repo $repotype $dir 2>&1 | indent
     else
         echo "Cloning $uri into $dir"
         fetch_repo $uri $repotype $dir 2>&1 | indent
+    fi
+    if [ -n "$pathdest" ]; then
+        rm -f $pathdest
+        ln -s $dir/$path $pathdest
     fi
 done
