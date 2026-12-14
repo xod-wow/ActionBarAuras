@@ -70,7 +70,7 @@ function addon.InitializeOptions()
     -- nicely). Check and replace the fonts with the default if they are no
     -- longer available.
 
-    local tester = UIParent:CreateFontString()
+    local tester = CreateFrame('Frame'):CreateFontString()
     for _, k in ipairs({ 'duration', 'stacks' }) do
         local o = addon.db.profile[k]
         local ok = pcall(tester.SetFontString, tester, o.fontFile, fontSize, fontFlags)
