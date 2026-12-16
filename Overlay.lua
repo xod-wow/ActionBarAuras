@@ -99,16 +99,19 @@ end
 
 --- We're using a faux font flag for a fixed shadow setting
 function addon.OverlayBaseMixin:StyleFontString(fontString, options)
+    local flags = options.fontFlags
     if options.fontFlags:contains("SHADOW") then
-        local flags = options.fontFlags:gsub(",?SHADOW", "")
+        flags = flags:gsub(",?SHADOW", "")
         fontString:SetShadowColor(0, 0, 0, 0.8)
         fontString:SetShadowOffset(1.5, -1.5)
-        fontString:SetFont(options.fontFile, options.fontSize, flags)
     else
         fontString:SetShadowColor(0, 0, 0, 0)
         fontString:SetShadowOffset(0, 0)
-        fontString:SetFont(options.fontFile, options.fontSize, options.fontFlags)
     end
+    -- If the font you had chosen disappears FontString:SetFont() throws a lua
+    -- exception instead of behaving nicely (weirdly, EditBox:SetFont() behaves
+    -- nicely).
+    pcall(fontString.SetFont, fontString, options.fontFile, options.fontSize, flags)
     fontString:ClearAllPoints()
     fontString:SetPoint(options.point, self, options.point, options.x, options.y)
 end
