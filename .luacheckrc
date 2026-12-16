@@ -86,4 +86,5 @@ read_globals = {
     'UIParent',
     'UnitCanAssist',
     'hooksecurefunc',
+    'WOW_PROJECT_ID',
 }
