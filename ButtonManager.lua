@@ -68,7 +68,6 @@ local FilterDefinitions = {
                 return 'HARMFUL|PLAYER', candidateFilters
             end
     },
---@debug@
     TARGETPURGE = {
         unit = 'target',
         templateNames = { 'ABAOverlayHighlightTemplate' },
@@ -108,7 +107,6 @@ local FilterDefinitions = {
                 return 'HELPFUL', candidateFilters
             end,
     },
---@end-debug@
 }
 
 

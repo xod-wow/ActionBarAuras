@@ -111,36 +111,26 @@ function addon.CorePanelMixin:Setup()
             addon.OnOptionsChanged()
         end)
 
-    local buff = p.buff.color
-    self.BuffColor.Color:SetVertexColor(buff.r, buff.g, buff.b, buff.a)
-    self.BuffColor.Text:SetTextColor(buff.r, buff.g, buff.b)
-    self.BuffColor:SetScript('OnClick', function () self:OpenColorPicker(buff) end)
-
-    local debuff = p.debuff.color
-    self.DebuffColor.Color:SetVertexColor(debuff.r, debuff.g, debuff.b, debuff.a)
-    self.DebuffColor.Text:SetTextColor(debuff.r, debuff.g, debuff.b)
-    self.DebuffColor:SetScript('OnClick', function () self:OpenColorPicker(debuff) end)
-
---@debug@
-    local purge = p.purge.color
-    self.PurgeColor.Color:SetVertexColor(purge.r, purge.g, purge.b, purge.a)
-    self.PurgeColor.Text:SetTextColor(purge.r, purge.g, purge.b)
-    self.PurgeColor:SetScript('OnClick', function () self:OpenColorPicker(purge) end)
-
-    local soothe = p.soothe.color
-    self.SootheColor.Color:SetVertexColor(soothe.r, soothe.g, soothe.b, soothe.a)
-    self.SootheColor.Text:SetTextColor(soothe.r, soothe.g, soothe.b)
-    self.SootheColor:SetScript('OnClick', function () self:OpenColorPicker(soothe) end)
---@end-debug@
+    for _, b in ipairs(self.DemoButtons) do
+        key = b.optionKey
+        b.Enable:SetChecked(p[key].enable)
+        b.Enable:SetScript('OnClick',
+            function (checkButton)
+                p[key].enable = checkButton:GetChecked()
+                self:UpdateDemo()
+                addon.OnOptionsChanged()
+            end)
+        local c = p[key].color
+        b.Color.Color:SetVertexColor(c.r, c.g, c.b, c.a)
+        b.Color.Text:SetTextColor(c.r, c.g, c.b)
+        b.Color:SetScript('OnClick', function () self:OpenColorPicker(c) end)
+    end
 end
 
 function addon.CorePanelMixin:UpdateDemo()
-    self.DemoBuff.Overlay:Style()
-    self.DemoDebuff.Overlay:Style()
---@debug@
-    self.DemoPurge.Overlay:Style()
-    self.DemoSoothe.Overlay:Style()
---@end-debug@
+    for _, b in ipairs(self.DemoButtons) do
+        b.Overlay:Style()
+    end
 end
 
 function addon.CorePanelMixin:OnLoad()
@@ -159,21 +149,19 @@ function addon.CorePanelMixin:OnLoad()
             return true
         end
 
+    _G["SLASH_"..addonName.."1"] = "/aba"
+
     self.DemoBuff:SetNormalTexture(135992)
     self.DemoBuff.Overlay:InitializeDemo(self.DemoBuff)
 
     self.DemoDebuff:SetNormalTexture(136118)
     self.DemoDebuff.Overlay:InitializeDemo(self.DemoDebuff)
 
---@debug@
     self.DemoPurge:SetNormalTexture(135729)
     self.DemoPurge.Overlay:InitializeDemo(self.DemoPurge)
 
     self.DemoSoothe:SetNormalTexture(132163)
     self.DemoSoothe.Overlay:InitializeDemo(self.DemoSoothe)
---@end-debug@
-
-    _G["SLASH_"..addonName.."1"] = "/aba"
 end
 
 function addon.CorePanelMixin:OnShow()

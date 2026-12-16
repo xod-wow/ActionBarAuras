@@ -2,6 +2,63 @@
 
 <Script file="Core.lua" />
 
+<Button name="ABADemoButton" parentArray="DemoButtons" virtual="true">
+    <Size x="45" y="45" />
+    <KeyValues>
+        <!-- Override -->
+        <KeyValue key="optionKey" value="buff" type="string" />
+        <KeyValue key="labelText" value="Buff" type="string" />
+        <KeyValue key="overlayTemplate" value="ABAOverlayAuraTemplate" type="string" />
+    </KeyValues>
+    <Frames>
+        <CheckButton parentKey="Enable" inherits="UICheckButtonArtTemplate">
+            <Size x="26" y="26" />
+            <Anchors>
+                <Anchor point="LEFT" relativePoint="RIGHT" x="4" y="12" />
+            </Anchors>
+            <Layers>
+                <Layer level="ARTWORK">
+                    <FontString inherits="GameFontHighlight" text="Enable">
+                        <Anchors>
+                            <Anchor point="LEFT" relativePoint="RIGHT" />
+                        </Anchors>
+                    </FontString>
+                </Layer>
+            </Layers>
+        </CheckButton>
+        <Button parentKey="Color" inherits="ABASelectColorTemplate" text="Color">
+            <Anchors>
+                <Anchor point="LEFT" relativePoint="RIGHT" x="9" y="-12" />
+            </Anchors>
+        </Button>
+    </Frames>
+    <Layers>
+        <Layer level="ARTWORK">
+            <FontString parentKey="Label" inherits="GameFontNormalMed2">
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="-12" y="16" />
+                </Anchors>
+            </FontString>
+        </Layer>
+        <Layer level="BACKGROUND">
+            <Texture>
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="-14" y="12" />
+                    <Anchor point="BOTTOMRIGHT" x="88" y="-12" />
+                </Anchors>
+                <Color r="0" g="0" b="0" a="0.4" />
+            </Texture>
+        </Layer>
+    </Layers>
+    <Scripts>
+        <OnLoad>
+            self.Overlay = CreateFrame('Frame', nil, self, self.overlayTemplate)
+            self.Overlay.optionKey = self.optionKey
+            self.Label:SetText(self.labelText)
+        </OnLoad>
+    </Scripts>
+</Button>
+
 <Frame name="ABACorePanel" hidden="true">
     <Mixins>
         <Mixin key="CorePanelMixin" source="local" />
@@ -27,58 +84,50 @@
         </Layer>
     </Layers>
     <Frames>
-        <Button parentKey="DemoBuff">
-            <Size x="45" y="45" />
+        <Button parentKey="DemoBuff" inherits="ABADemoButton">
+            <KeyValues>
+                <KeyValue key="optionKey" value="buff" type="string" />
+                <KeyValue key="labelText" value="Buff" type="string" />
+            </KeyValues>
             <Anchors>
-                <Anchor point="TOPRIGHT" x="-24" y="-72" />
+                <Anchor point="TOPLEFT" x="22" y="-92" />
             </Anchors>
-            <Frames>
-                <Frame parentKey="Overlay" inherits="ABAOverlayAuraTemplate">
-                    <KeyValues> <KeyValue key="optionKey" value="buff" type="string" /> </KeyValues>
-                </Frame>
-            </Frames>
         </Button>
-        <Button parentKey="DemoDebuff">
-            <Size x="45" y="45" />
+        <Button parentKey="DemoDebuff" inherits="ABADemoButton">
+            <KeyValues>
+                <KeyValue key="optionKey" value="debuff" type="string" />
+                <KeyValue key="labelText" value="Debuff" type="string" />
+            </KeyValues>
             <Anchors>
-                <Anchor point="TOP" relativeKey="$parent.DemoBuff" relativePoint="BOTTOM" y="-12" />
+                <Anchor point="LEFT" relativeKey="$parent.DemoBuff" relativePoint="RIGHT" x="116" />
             </Anchors>
-            <Frames>
-                <Frame parentKey="Overlay" inherits="ABAOverlayAuraTemplate">
-                    <KeyValues> <KeyValue key="optionKey" value="debuff" type="string" /> </KeyValues>
-                </Frame>
-            </Frames>
         </Button>
-<!--@debug@-->
-        <Button parentKey="DemoPurge">
-            <Size x="45" y="45" />
+        <Button parentKey="DemoPurge" inherits="ABADemoButton">
+            <KeyValues>
+                <KeyValue key="optionKey" value="purge" type="string" />
+                <KeyValue key="labelText" value="Purge" type="string" />
+                <KeyValue key="overlayTemplate" value="ABAOverlayHighlightTemplate" type="string" />
+            </KeyValues>
             <Anchors>
-                <Anchor point="TOP" relativeKey="$parent.DemoDebuff" relativePoint="BOTTOM" y="-12" />
+                <Anchor point="LEFT" relativeKey="$parent.DemoDebuff" relativePoint="RIGHT" x="116" />
             </Anchors>
-            <Frames>
-                <Frame parentKey="Overlay" inherits="ABAOverlayHighlightTemplate">
-                    <KeyValues> <KeyValue key="optionKey" value="purge" type="string" /> </KeyValues>
-                </Frame>
-            </Frames>
         </Button>
-        <Button parentKey="DemoSoothe">
-            <Size x="45" y="45" />
+        <Button parentKey="DemoSoothe" inherits="ABADemoButton">
+            <KeyValues>
+                <KeyValue key="optionKey" value="soothe" type="string" />
+                <KeyValue key="labelText" value="Soothe" type="string" />
+                <KeyValue key="overlayTemplate" value="ABAOverlayHighlightTemplate" type="string" />
+            </KeyValues>
             <Anchors>
-                <Anchor point="TOP" relativeKey="$parent.DemoPurge" relativePoint="BOTTOM" y="-12" />
+                <Anchor point="LEFT" relativeKey="$parent.DemoPurge" relativePoint="RIGHT" x="116" />
             </Anchors>
-            <Frames>
-                <Frame parentKey="Overlay" inherits="ABAOverlayHighlightTemplate">
-                    <KeyValues> <KeyValue key="optionKey" value="soothe" type="string" /> </KeyValues>
-                </Frame>
-            </Frames>
         </Button>
-<!--@end-debug@-->
     </Frames>
     <Layers>
         <Layer level="ARTWORK">
             <FontString parentKey="StacksHeader" inherits="GameFontNormalMed2" text="Stacks Count">
                 <Anchors>
-                    <Anchor point="TOPLEFT" x="8" y="-68" />
+                    <Anchor point="TOPLEFT" x="8" y="-164" />
                 </Anchors>
             </FontString>
         </Layer>
@@ -156,45 +205,11 @@
         </EditBox>
     </Frames>
     <Layers>
-        <Layer level="ARTWORK">
-            <FontString parentKey="ColorsHeader" inherits="GameFontNormalMed2" text="Colors">
-                <Anchors>
-                    <Anchor point="LEFT" relativeKey="$parent.TexturesHeader" />
-                    <Anchor point="TOP" relativeKey="$parent.OverlayEnable" relativePoint="BOTTOM" y="-24" />
-                </Anchors>
-            </FontString>
-        </Layer>
-    </Layers>
-    <Frames>
-        <Button parentKey="BuffColor" inherits="ABASelectColorTemplate" text="Buff">
-            <Anchors>
-                <Anchor point="TOPLEFT" relativeKey="$parent.ColorsHeader" relativePoint="BOTTOMLEFT" y="-12" x="16" />
-            </Anchors>
-        </Button>
-        <Button parentKey="DebuffColor" inherits="ABASelectColorTemplate" text="Debuff">
-            <Anchors>
-                <Anchor point="LEFT" relativeKey="$parent.BuffColor" relativePoint="RIGHT" x="80" />
-            </Anchors>
-        </Button>
-<!--@debug@-->
-        <Button parentKey="PurgeColor" inherits="ABASelectColorTemplate" text="Purge">
-            <Anchors>
-                <Anchor point="LEFT" relativeKey="$parent.DebuffColor" relativePoint="RIGHT" x="80" />
-            </Anchors>
-        </Button>
-        <Button parentKey="SootheColor" inherits="ABASelectColorTemplate" text="Soothe">
-            <Anchors>
-                <Anchor point="LEFT" relativeKey="$parent.PurgeColor" relativePoint="RIGHT" x="80" />
-            </Anchors>
-        </Button>
-<!--@end-debug@-->
-    </Frames>
-    <Layers>
         <Layer level="BACKGROUND">
             <Texture parentKey="StacksBackground">
                 <Anchors>
                     <Anchor point="LEFT" x="8" />
-                    <Anchor point="RIGHT" x="-108" />
+                    <Anchor point="RIGHT" x="-24" />
                     <Anchor point="TOP" relativeKey="$parent.StacksHeader" relativePoint="BOTTOM" y="-4" />
                     <Anchor point="BOTTOM" relativeKey="$parent.StacksAnchor" y="-4" />
                 </Anchors>
@@ -203,7 +218,7 @@
             <Texture parentKey="DurationBackground">
                 <Anchors>
                     <Anchor point="LEFT" x="8" />
-                    <Anchor point="RIGHT" x="-108" />
+                    <Anchor point="RIGHT" x="-24" />
                     <Anchor point="TOP" relativeKey="$parent.DurationHeader" relativePoint="BOTTOM" y="-4" />
                     <Anchor point="BOTTOM" relativeKey="$parent.DurationAnchor" y="-4" />
                 </Anchors>
@@ -212,18 +227,9 @@
             <Texture parentKey="TexturesBackground">
                 <Anchors>
                     <Anchor point="LEFT" x="8" />
-                    <Anchor point="RIGHT" x="-108" />
+                    <Anchor point="RIGHT" x="-24" />
                     <Anchor point="TOP" relativeKey="$parent.TexturesHeader" relativePoint="BOTTOM" y="-4" />
                     <Anchor point="BOTTOM" relativeKey="$parent.OverlayEnable" y="-4" />
-                </Anchors>
-                <Color r="0" g="0" b="0" a="0.4" />
-            </Texture>
-            <Texture parentKey="ColorsBackground">
-                <Anchors>
-                    <Anchor point="LEFT" x="8" />
-                    <Anchor point="RIGHT" x="-108" />
-                    <Anchor point="TOP" relativeKey="$parent.ColorsHeader" relativePoint="BOTTOM" y="-4" />
-                    <Anchor point="BOTTOM" relativeKey="$parent.BuffColor" y="-12" />
                 </Anchors>
                 <Color r="0" g="0" b="0" a="0.4" />
             </Texture>
