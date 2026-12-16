@@ -112,7 +112,7 @@ function addon.CorePanelMixin:Setup()
         end)
 
     for _, b in ipairs(self.DemoButtons) do
-        key = b.optionKey
+        local key = b.optionKey
         b.Enable:SetChecked(p[key].enable)
         b.Enable:SetScript('OnClick',
             function (checkButton)
