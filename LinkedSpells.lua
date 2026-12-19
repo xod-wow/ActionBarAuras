@@ -31,6 +31,10 @@ function addon.ScanLinkedSpells()
             end
         end
     end
+    for _, info in ipairs(C_CooldownViewer.GetGroupBuffItems()) do
+        local name = C_Spell.GetSpellName(info.spellID)
+        AddLinkedSpell(name, info.spellID)
+    end
 end
 
 function addon.GetLinkedSpellIDs(spellID)
