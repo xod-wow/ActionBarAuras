@@ -237,15 +237,15 @@ function addon.ButtonManagerMixin:UpdateWeaponEnchantOverlay()
 end
 
 function addon.ButtonManagerMixin:Style()
-    for _, slot in pairs(self.overlays) do
-        slot:Style()
+    for _, overlay in pairs(self.overlays) do
+        overlay:Style()
     end
 end
 
 function addon.ButtonManagerMixin:SizeToButton()
     if addon.IsModifyAllowed() then
-        for _, slot in pairs(self.overlays) do
-            slot:SizeToButton(self.button)
+        for _, overlay in pairs(self.overlays) do
+            overlay:SizeToButton(self.button)
         end
     else
         addon.QueueResizeAll()
