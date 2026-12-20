@@ -30,6 +30,7 @@ read_globals = {
     'C_CurveUtil',
     'C_DurationUtil',
     'C_Item',
+    'C_PaperDollInfo',
     'C_RestrictedActions',
     'C_Spell',
     'C_SpellBook',

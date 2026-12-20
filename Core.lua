@@ -50,7 +50,7 @@ function addon.Core:OnEvent(event)
         self:Initialize()
     elseif ScanLinkedSpellsEvents[event] then
         addon.ScanLinkedSpells()
-        addon.Controller:UpdateAll()
+        addon.Controller:UpdateFiltersAll()
     elseif event == 'ADDON_RESTRICTION_STATE_CHANGED' then
         -- local type, state = ...
         if addon.IsModifyAllowed() then

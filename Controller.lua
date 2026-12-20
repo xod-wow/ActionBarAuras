@@ -19,15 +19,15 @@ function addon.Controller:GetButtonManager(button)
     return ButtonManagersByActionButton[button]
 end
 
-function addon.Controller:UpdateAll()
+function addon.Controller:UpdateFiltersAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:UpdateFilters()
     end
 end
 
-function addon.Controller:UpdateInsecureAuraAll()
+function addon.Controller:UpdateWeaponEnchantOverlayAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
-        buttonManager:UpdateInsecureAuraOverlay()
+        buttonManager:UpdateWeaponEnchantOverlay()
     end
 end
 
@@ -44,6 +44,7 @@ function addon.Controller:ResizeAll()
 end
 
 function addon.Controller:Initialize()
+    self:UpdateWeaponEnchantState()
     self:RegisterEvent('PLAYER_TARGET_CHANGED')
     self:RegisterEvent('WEAPON_ENCHANT_CHANGED')
     self:RegisterEvent('WEAPON_SLOT_CHANGED')
@@ -51,16 +52,30 @@ function addon.Controller:Initialize()
     addon.InitializeBarIntegrations()
 end
 
-function addon.Controller:ScheduleUpdate()
-    self:SetScript('OnUpdate', self.UpdateAll)
-    self:SetOnUpdateMode(Enum.OnUpdateMode.RunOnce)
-end
+-- This could be abstracted out to something akin to an AuraContainer that
+-- manages its own state and updating, but it's not worth it for what is
+-- likely to be the single case ever.
 
+local AuraContainerItemEnchantmentToInventorySlot = AuraContainerItemEnchantmentToInventorySlot
+
+function addon.Controller:UpdateWeaponEnchantState()
+    addon.weaponEnchantState = {}
+    for _, slot in pairs(AuraContainerItemEnchantmentToInventorySlot) do
+        local info = C_PaperDollInfo.GetTemporaryEnchantmentInfo(slot)
+        if info then
+            local name = addon.GetWeaponEnchantName(info.enchantID)
+            if name ~= nil then
+                addon.weaponEnchantState[name] = info
+            end
+        end
+    end
+end
 
 function addon.Controller:OnEvent(event)
     if event == 'PLAYER_TARGET_CHANGED' then
-        self:ScheduleUpdate()
+        self:UpdateFiltersAll()
     elseif event == 'WEAPON_ENCHANT_CHANGED' or event == 'WEAPON_SLOT_CHANGED' then
-        self:UpdateInsecureAuraAll()
+        self:UpdateWeaponEnchantState()
+        self:UpdateWeaponEnchantOverlayAll()
     end
 end

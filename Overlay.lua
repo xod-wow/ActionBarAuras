@@ -53,7 +53,7 @@ function addon.OverlayBaseMixin:Initialize(button)
     self:Style()
 end
 
-function addon.OverlayBaseMixin:InitializeInsecure(button)
+function addon.OverlayBaseMixin:InitializeDirect(button)
     self:SetParent(button)
     self:SetAllPoints(true)
     RaiseFrameAboveOther(self, button)
@@ -66,17 +66,11 @@ function addon.OverlayBaseMixin:InitializeInsecure(button)
     self:EnableMouse(false)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
     self:Style()
+    self:HookScript('OnHide', self.OnHideDirect)
 end
 
 function addon.OverlayBaseMixin:InitializeDemo(button)
-    self:SetPoint("CENTER", button)
-    RaiseFrameAboveOther(self, button)
-    self:SizeToButton(button)
-
-    self.durationBinding = C_DurationUtil.CreateDurationTextBinding()
-    self.durationBinding:SetFontString(self.durationText)
-    self.durationBinding:SetTextColorCurve(AuraColorCurve, Enum.DurationTextBindingProperty.RemainingDuration)
-    self.durationBinding:SetFormatter(AuraDurationFormatter)
+    self:InitializeDirect(button)
 
     local duration = C_DurationUtil.CreateDuration()
     self.durationBinding:SetDuration(duration)
@@ -88,21 +82,16 @@ function addon.OverlayBaseMixin:InitializeDemo(button)
     end
 
     local function OnShow()
-        self.durationBinding:Enable()
+        self.stacksText:SetFormattedText("%d", math.random(4) + 1)
         self:SetScript('OnUpdate', OnUpdate)
     end
 
     local function OnHide()
-        self.durationBinding:Disable()
         self:SetScript('OnUpdate', nil)
     end
 
     self:HookScript('OnShow', OnShow)
     self:HookScript('OnHide', OnHide)
-
-    self.stacksText:SetFormattedText("%d", math.random(4) + 1)
-
-    PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
 end
 
 function addon.OverlayBaseMixin:SizeToButton(button)
@@ -147,6 +136,28 @@ function addon.OverlayBaseMixin:Style()
     end
 end
 
+function addon.OverlayBaseMixin:SetAsDirect(endTime, stackCount)
+    if endTime then
+        local duration = C_DurationUtil.CreateDuration()
+        duration:SetTimeSpan(GetTime(), endTime)
+        self.durationBinding:SetDuration(duration)
+        self.durationBinding:Enable()
+    else
+        self.durationBinding:Disable()
+        self.durationText:SetText('')
+    end
+    if stackCount and stackCount > 0 then
+        self.stacksText:SetText(stackCount)
+    else
+        self.stacksText:SetText('')
+    end
+end
+
+function addon.OverlayBaseMixin:OnHideDirect()
+    self.durationBinding:Disable()
+    self.durationText:SetText('')
+    self.stacksText:SetText('')
+end
 
 --[[--------------------------------------------------------------------------]]--
 
