@@ -53,6 +53,21 @@ function addon.OverlayBaseMixin:Initialize(button)
     self:Style()
 end
 
+function addon.OverlayBaseMixin:InitializeInsecure(button)
+    self:SetParent(button)
+    self:SetAllPoints(true)
+    RaiseFrameAboveOther(self, button)
+
+    self.durationBinding = C_DurationUtil.CreateDurationTextBinding()
+    self.durationBinding:SetFontString(self.durationText)
+    self.durationBinding:SetTextColorCurve(AuraColorCurve, Enum.DurationTextBindingProperty.RemainingDuration)
+    self.durationBinding:SetFormatter(AuraDurationFormatter)
+
+    self:EnableMouse(false)
+    PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
+    self:Style()
+end
+
 function addon.OverlayBaseMixin:InitializeDemo(button)
     self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)

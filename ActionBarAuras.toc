@@ -17,6 +17,7 @@ Options.lua
 Data\Deenrage.lua
 Data\HostileDispel.lua
 Data\RaidBuff.lua
+Data\WeaponEnchant.lua
 
 LinkedSpells.lua
 BarIntegrations.lua

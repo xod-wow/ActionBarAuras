@@ -176,7 +176,13 @@ function addon.ButtonManagerMixin:Initialize(button)
         self.auraSlots[name] = self:CreateSlot(fd, button)
     end
     button:HookScript('OnSizeChanged', function () self:SizeToButton() end)
-    button:HookScript('OnHide', function () self:UpdateFilters() end)
+    button:HookScript('OnHide', function () self:UpdateAll() end)
+    self:AddInsecureAuraOverlay(button)
+end
+
+function addon.ButtonManagerMixin:UpdateAll()
+    self:UpdateFilters()
+    self:UpdateInsecureAuraOverlay()
 end
 
 function addon.ButtonManagerMixin:UpdateFilters()
@@ -196,10 +202,54 @@ function addon.ButtonManagerMixin:UpdateFilters()
     end
 end
 
+function addon.ButtonManagerMixin:AddInsecureAuraOverlay()
+    self.overlay = CreateFrame('Button', nil, nil, 'ABAOverlayAuraTemplate')
+    self.overlay.optionKey = 'buff'
+    self.overlay:InitializeInsecure(self.button)
+    self.overlay:Hide()
+end
+
+function addon.ButtonManagerMixin:UpdateInsecureAuraOverlay()
+    -- XXX CACHEME
+    local spellID = self:GetActionSpellID()
+    if not spellID then
+        return
+    end
+    local spellName = C_Spell.GetSpellName(spellID)
+    for _, slot in ipairs({ 16, 17 }) do
+        local info = C_PaperDollInfo.GetTemporaryEnchantmentInfo(slot)
+        if info then
+            local name = addon.GetWeaponEnchantName(info.enchantID)
+            if name ~= nil and name == spellName then
+                if info.chargesRemaining > 0 then
+                    self.overlay.stacksText:SetText(info.chargesRemaining)
+                else
+                    self.overlay.stacksText:SetText('')
+                end
+                if info.hasExpirationTime then
+                    local duration = C_DurationUtil.CreateDuration()
+                    local start = GetTime()
+                    local stop = start + (info.remainingTimeMs/1000)
+                    duration:SetTimeSpan(start, stop)
+                    self.overlay.durationBinding:SetDuration(duration)
+                    self.overlay.durationBinding:Enable()
+                else
+                    self.overlay.durationBinding:Disable()
+                    self.overlay.durationText:SetText('')
+                end
+                self.overlay:Show()
+                return
+            end
+        end
+    end
+    self.overlay:Hide()
+end
+
 function addon.ButtonManagerMixin:Style()
     for _, slot in pairs(self.auraSlots) do
         slot:Style()
     end
+    self.overlay:Style()
 end
 
 function addon.ButtonManagerMixin:SizeToButton()

@@ -17,8 +17,8 @@ local function GenericInitButton(actionButton)
     if not bm.isHooked then
         bm.GetActionID = GenericGetActionID
         bm.GetActionInfo = GenericGetActionInfo
-        hooksecurefunc(actionButton, 'UpdateAction', function () bm:UpdateFilters() end)
-        bm:UpdateFilters()
+        hooksecurefunc(actionButton, 'UpdateAction', function () bm:UpdateAll() end)
+        bm:UpdateAll()
         bm.isHooked = true
     end
 end
@@ -89,7 +89,7 @@ local function LABInitButton(event, actionButton)
     bm.GetActionInfo = LABGetActionInfo
     -- Only call for dynamically created buttons, at Initialize() time the
     -- UnitState hasn't be set up yet and will error due to missing units.
-    if event ~= nil then bm:UpdateFilters() end
+    if event ~= nil then bm:UpdateAll() end
 end
 
 -- LAB doesn't fire OnButtonCreated until the end of CreateButton but
@@ -98,7 +98,7 @@ end
 
 local function LABUpdateButton(_event, actionButton)
     local bm = addon.Controller:GetButtonManager(actionButton)
-    if bm then bm:UpdateFilters() end
+    if bm then bm:UpdateAll() end
 end
 
 local function LABInitAllButtons(lib)

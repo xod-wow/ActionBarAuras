@@ -2,10 +2,6 @@ local _, addon = ...
 
 --[[--------------------------------------------------------------------------]]--
 
-local UpdateAllAurasEvents = {
-    ['PLAYER_TARGET_CHANGED'] = true,
-}
-
 addon.Controller = CreateFrame('Frame')
 
 local ButtonManagersByActionButton = {}
@@ -29,6 +25,12 @@ function addon.Controller:UpdateAll()
     end
 end
 
+function addon.Controller:UpdateInsecureAuraAll()
+    for _, buttonManager in pairs(ButtonManagersByActionButton) do
+        buttonManager:UpdateInsecureAuraOverlay()
+    end
+end
+
 function addon.Controller:StyleAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:Style()
@@ -42,26 +44,23 @@ function addon.Controller:ResizeAll()
 end
 
 function addon.Controller:Initialize()
+    self:RegisterEvent('PLAYER_TARGET_CHANGED')
+    self:RegisterEvent('WEAPON_ENCHANT_CHANGED')
+    self:RegisterEvent('WEAPON_SLOT_CHANGED')
     self:SetScript('OnEvent', self.OnEvent)
-    FrameUtil.RegisterFrameForEvents(self, GetKeysArray(UpdateAllAurasEvents))
     addon.InitializeBarIntegrations()
 end
 
--- Events seem to be dispatched in order of registration, but we should
--- assume it's random. Give buttons a chance to do all their stuff
--- first in their event handlers and trigger next frame.
-
 function addon.Controller:ScheduleUpdate()
-    self:SetScript('OnUpdate', self.OnUpdateOneShot)
+    self:SetScript('OnUpdate', self.UpdateAll)
+    self:SetOnUpdateMode(Enum.OnUpdateMode.RunOnce)
 end
 
-function addon.Controller:OnUpdateOneShot()
-    self:UpdateAll()
-    self:SetScript('OnUpdate', nil)
-end
 
 function addon.Controller:OnEvent(event)
-    if UpdateAllAurasEvents[event] then
+    if event == 'PLAYER_TARGET_CHANGED' then
         self:ScheduleUpdate()
+    elseif event == 'WEAPON_ENCHANT_CHANGED' or event == 'WEAPON_SLOT_CHANGED' then
+        self:UpdateInsecureAuraAll()
     end
 end
