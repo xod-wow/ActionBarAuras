@@ -163,6 +163,7 @@ function addon.ButtonManagerMixin:CreateSlot(fd, parent)
             function (f)
                 f.optionKey = fd.optionKey
                 f:Initialize(parent)
+                f:Style()
             end
     }
     return fd.AuraContainer:AddAuraSlot(parent:GetName(), "", options)
@@ -206,6 +207,7 @@ function addon.ButtonManagerMixin:AddWeaponEnchantOverlay()
     self.overlay = CreateFrame('Button', nil, nil, 'ABAOverlayAuraTemplate')
     self.overlay.optionKey = 'buff'
     self.overlay:InitializeDirect(self.button)
+    self.overlay:Style()
     self.overlay:Hide()
 end
 

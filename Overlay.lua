@@ -42,6 +42,9 @@ end
 
 addon.OverlayBaseMixin = {}
 
+-- Initialize doesn't Style() so it can be used on OnLoad before db exists.
+-- Caller must Style() at an appropriate point.
+
 function addon.OverlayBaseMixin:Initialize(button)
     self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)
@@ -50,7 +53,6 @@ function addon.OverlayBaseMixin:Initialize(button)
     self:SetApplicationCount(self.stacksText)
     self:EnableMouse(false)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
-    self:Style()
 end
 
 function addon.OverlayBaseMixin:InitializeDirect(button)
@@ -65,7 +67,6 @@ function addon.OverlayBaseMixin:InitializeDirect(button)
 
     self:EnableMouse(false)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
-    self:Style()
     self:HookScript('OnHide', self.OnHideDirect)
 end
 
