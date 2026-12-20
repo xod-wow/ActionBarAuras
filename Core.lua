@@ -76,7 +76,8 @@ function addon.OnOptionsChanged()
     else
         needsStyle = true
     end
-    addon.Controller:UpdateAll()
+    addon.Controller:UpdateFiltersAll()
+    addon.Controller:UpdateWeaponEnchantOverlayAll()
 end
 
 do

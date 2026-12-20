@@ -56,9 +56,9 @@ function addon.OverlayBaseMixin:Initialize(button)
 end
 
 function addon.OverlayBaseMixin:InitializeDirect(button)
-    self:SetParent(button)
-    self:SetAllPoints(true)
+    self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)
+    self:SizeToButton(button)
 
     self.durationBinding = C_DurationUtil.CreateDurationTextBinding()
     self.durationBinding:SetFontString(self.durationText)

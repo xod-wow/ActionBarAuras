@@ -172,9 +172,9 @@ end
 function addon.ButtonManagerMixin:Initialize(button)
     self.button = button
     self.slotName = button:GetName()
-    self.auraSlots = {}
+    self.overlays = {}
     for name, fd in pairs(FilterDefinitions) do
-        self.auraSlots[name] = self:CreateSlot(fd, button)
+        self.overlays[name] = self:CreateSlot(fd, button)
     end
     button:HookScript('OnSizeChanged', function () self:SizeToButton() end)
     button:HookScript('OnHide', function () self:UpdateAll() end)
@@ -189,6 +189,7 @@ end
 function addon.ButtonManagerMixin:UpdateFilters()
     local isVisible = self.button:IsVisible()
     local spellID = self:GetActionSpellID()
+    -- Not looping over .overlays because they are not all AuraButton
     for _, fd in pairs(FilterDefinitions) do
         if not isVisible or spellID == nil then
             fd.AuraContainer:SetAuraSlotEnabled(self.slotName, false)
@@ -204,41 +205,41 @@ function addon.ButtonManagerMixin:UpdateFilters()
 end
 
 function addon.ButtonManagerMixin:AddWeaponEnchantOverlay()
-    self.overlay = CreateFrame('Button', nil, nil, 'ABAOverlayAuraTemplate')
-    self.overlay.optionKey = 'buff'
-    self.overlay:InitializeDirect(self.button)
-    self.overlay:Style()
-    self.overlay:Hide()
+    local overlay = CreateFrame('Button', nil, UIParent, 'ABAOverlayAuraTemplate')
+    overlay.optionKey = 'buff'
+    overlay:InitializeDirect(self.button)
+    overlay:Style()
+    overlay:Hide()
+    self.overlays['WEAPONENCHANT'] = overlay
 end
 
 function addon.ButtonManagerMixin:UpdateWeaponEnchantOverlay()
     local spellID = self:GetActionSpellID()
-    if not spellID then
-        return
-    end
-    local spellName = C_Spell.GetSpellName(spellID)
-    local info = addon.weaponEnchantState[spellName]
-    if info then
-        local name = addon.GetWeaponEnchantName(info.enchantID)
-        if name ~= nil and name == spellName then
-            if info.hasExpirationTime then
-                local expireTime = GetTime() + (info.remainingTimeMs/1000)
-                self.overlay:SetAsDirect(expireTime, info.chargesRemaining)
-            else
-                self.overlay:SetAsDirect(nil, info.chargesRemaining)
+    local overlay = self.overlays.WEAPONENCHANT
+    if spellID then
+        local spellName = C_Spell.GetSpellName(spellID)
+        local info = addon.weaponEnchantState[spellName]
+        if info then
+            local name = addon.GetWeaponEnchantName(info.enchantID)
+            if name ~= nil and name == spellName then
+                if info.hasExpirationTime then
+                    local expireTime = GetTime() + (info.remainingTimeMs/1000)
+                    overlay:SetAsDirect(expireTime, info.chargesRemaining)
+                else
+                    overlay:SetAsDirect(nil, info.chargesRemaining)
+                end
+                overlay:Show()
+                return
             end
-            self.overlay:Show()
-            return
         end
     end
-    self.overlay:Hide()
+    overlay:Hide()
 end
 
 function addon.ButtonManagerMixin:Style()
     for _, slot in pairs(self.auraSlots) do
         slot:Style()
     end
-    self.overlay:Style()
 end
 
 function addon.ButtonManagerMixin:SizeToButton()
