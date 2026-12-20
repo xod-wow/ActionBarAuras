@@ -75,6 +75,7 @@ function addon.OverlayBaseMixin:InitializeDemo(button)
 
     local duration = C_DurationUtil.CreateDuration()
     self.durationBinding:SetDuration(duration)
+    self.durationBinding:Enable()
 
     local function OnUpdate()
         if duration:HasExpired() then
