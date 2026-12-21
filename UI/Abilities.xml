@@ -12,7 +12,7 @@
                     <Anchor point="LEFT" />
                 </Anchors>
             </Texture>
-            <FontString parentKey="Name" justifyH="LEFT" inherits="GameFontNormal">
+            <FontString parentKey="Name" justifyH="LEFT" inherits="GameFontNormal" maxLines="1">
                 <Anchors>
                     <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="6" />
                     <Anchor point="RIGHT" x="-4" />
