@@ -80,7 +80,11 @@ function addon.AbilitiesPanelMixin:OnLoad()
                             end)
                         button.Icon:SetScript('OnLeave', GameTooltip_Hide)
                         button.Name:SetTextColor(font:GetTextColor())
-                        button.Name:SetText(data.name)
+                        if data.subName ~= "" then
+                            button.Name:SetFormattedText("%s (%s)", data.name, data.subName)
+                        else
+                            button.Name:SetText(data.name)
+                        end
                         button:SetAlpha(data.isOffSpec and 0.67 or 1)
                         button:SetScript('OnClick',
                             function ()
