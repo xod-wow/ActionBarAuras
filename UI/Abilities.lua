@@ -214,6 +214,12 @@ function addon.AbilitiesPanelMixin:GetAbilitiesDataProvider()
 
     -- XXX TODO Flyouts, Items?
 
+    -- Due to gamepad interfaces, the flyout spells are also "loose" in the
+    -- indexed items, so we don't need to iterate the flyouts. The spellbook
+    -- uses C_SpellBook.IsSpellBookItemLooseFlyoutMember(offset, bookType)
+    -- and hides or shows either the flyout or the loose items depending on
+    -- the interface type.
+
     for sl = 1, C_SpellBook.GetNumSpellBookSkillLines() do
         local slInfo = C_SpellBook.GetSpellBookSkillLineInfo(sl)
         slInfo.skillLineIndex = sl
@@ -223,26 +229,11 @@ function addon.AbilitiesPanelMixin:GetAbilitiesDataProvider()
         for itemIndex = 1, slInfo.numSpellBookItems do
             local offset = slInfo.itemIndexOffset + itemIndex
             local info = C_SpellBook.GetSpellBookItemInfo(offset, bookType)
-            if info.itemType == Enum.SpellBookItemType.Spell and not info.isPassive then
+            local isSpell = ( info.itemType == Enum.SpellBookItemType.Spell )
+            local isLowRank = C_SpellBook.IsSpellBookItemLowRank(offset, bookType)
+            if isSpell and not isLowRank and not info.isPassive then
                 info.skillLineIndex = sl
                 category:Insert(info)
-            elseif sl > 1 and info.itemType == Enum.SpellBookItemType.Flyout then
-                local _, _, numSlots = GetFlyoutInfo(info.actionID)
-                for i = 1, numSlots do
-                    local spellID, overrideSpellID, isKnown, name = GetFlyoutSlotInfo(info.actionID, i)
-                    local iconID = C_Spell.GetSpellTexture(spellID)
-                    if isKnown then
-                        local data = {
-                            skillLineIndex = sl,
-                            actionID = spellID,
-                            spellID = overrideSpellID,
-                            isOffspec = false,
-                            name = name,
-                            iconID = iconID
-                        }
-                        category:Insert(data)
-                    end
-                end
             end
         end
     end
