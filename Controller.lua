@@ -53,8 +53,11 @@ function ns.Controller:Initialize()
 end
 
 -- This could be abstracted out to something akin to an AuraContainer that
--- manages its own state and updating, but it's not worth it for what is
--- likely to be the single case ever.
+-- manages its own state and updating, but it's not worth it for what is likely
+-- to be the single case ever. This only works because the temp enchants are
+-- not secret at all, which could change. If it did, to make it work it would
+-- be necessary for AuraButton to support filtering by enchantID. Or for them
+-- to redo it all and use spellIDs.
 
 local AuraContainerItemEnchantmentToInventorySlot = AuraContainerItemEnchantmentToInventorySlot
 

@@ -167,12 +167,8 @@ function ns.AbilitiesPanelMixin:RefreshAbility()
     self.Settings.Enable:SetChecked(conf.enable)
     self.Settings.EnableDefault:SetChecked(conf.enableDefault)
 
-    local spell = Spell:CreateFromSpellID(self.spellID)
-    spell:ContinueOnSpellLoad(
-        function ()
-            self.Settings.Name:SetText(spell:GetSpellName())
-            self.Settings.SpellID:SetText('Spell ID: ' .. spell:GetSpellID())
-        end)
+    self.Settings.Name:SetText(C_Spell.GetSpellName(self.spellID))
+    self.Settings.SpellID:SetFormattedText('Spell ID: %d', self.spellID)
 
     local spellIDs = ns.LinkedSpells:GetLinkedSpellIDs(self.spellID, true)
     local dp = CreateDataProvider(GetKeysArray(spellIDs))

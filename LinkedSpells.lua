@@ -17,21 +17,10 @@ ns.LinkedSpells = CreateFrame('Frame')
 -- These are per-spec but there's no point clearing them out I don't think.
 -- [BarSpellName] = { [AuraSpellID] = true, ... }
 
-function ns.LinkedSpells:AddLinkedSpellByName(spellName, linkedSpellID)
+function ns.LinkedSpells:AddLinkedSpell(spellName, linkedSpellID)
     self.linkedSpellsByName[spellName] = self.linkedSpellsByName[spellName] or {}
     self.linkedSpellsByName[spellName][linkedSpellID] = true
     self:QueueCallbacks()
-end
-
-function ns.LinkedSpells:AddLinkedSpellByID(spellID, linkedSpellID)
-    local spell = Spell:CreateFromSpellID(spellID)
-    if not spell:IsSpellEmpty() then
-        spell:ContinueOnSpellLoad(
-            function ()
-                local spellName = spell:GetSpellName()
-                self:AddLinkedSpellByName(spellName, linkedSpellID)
-            end)
-    end
 end
 
 -- TODO equipped items without spellID?
@@ -40,19 +29,22 @@ function ns.LinkedSpells:ScanLinkedSpells()
         for _, cooldownID in ipairs(C_CooldownViewer.GetCooldownViewerCategorySet(c, true)) do
             local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cooldownID)
             if info.spellID then
-                self:AddLinkedSpellByID(info.spellID, info.spellID)
-                for _, spellID in ipairs(info.linkedSpellIDs) do
-                    self:AddLinkedSpellByID(info.spellID, spellID)
+                local spellName = C_Spell.GetSpellName(info.spellID)
+                self:AddLinkedSpell(spellName, info.spellID)
+                for _, linkedSpellID in ipairs(info.linkedSpellIDs) do
+                    self:AddLinkedSpell(spellName, linkedSpellID)
                     -- Also attach linked spells to anything with the same name.
                     -- E.g., the Whirlwind buff is attached to Improved Whirlwind
                     -- in the CDM but attach it to Whirlwind.
-                    self:AddLinkedSpellByID(spellID, spellID)
+                    local linkedSpellName = C_Spell.GetSpellName(linkedSpellID)
+                    self:AddLinkedSpell(linkedSpellName, linkedSpellID)
                 end
             end
         end
     end
     for _, info in ipairs(C_CooldownViewer.GetGroupBuffItems()) do
-        self:AddLinkedSpellByID(info.spellID, info.spellID)
+        local spellName = C_Spell.GetSpellName(info.spellID)
+        self:AddLinkedSpell(spellName, info.spellID)
     end
 end
 
