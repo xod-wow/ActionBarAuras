@@ -1,4 +1,4 @@
-local _, addon = ...
+local _, ns = ...
 
 --[[--------------------------------------------------------------------------]]--
 
@@ -29,7 +29,7 @@ local FilterDefinitions = {
         optionKey = 'buff',
         GetEnabled =
             function (_spellID)
-                if not addon.db.profile.buff.enable then
+                if not ns.db.profile.buff.enable then
                     return false
                 end
                 local canAssist = UnitCanAssist('player', 'player', true, true)
@@ -38,13 +38,13 @@ local FilterDefinitions = {
         GetFilters =
             function (spellID)
                 local candidateFilters, filterString = { isHelpful = true }
-                if addon.IsRaidBuff(spellID) then
+                if ns.IsRaidBuff(spellID) then
                     -- Note no 'RAID' on purpose (see commentary above).
                     filterString = 'HELPFUL|INCLUDE_NAME_PLATE_ONLY'
-                    candidateFilters.includeSpellIDs = addon.GetRaidIncludeSpellIDs(spellID)
+                    candidateFilters.includeSpellIDs = ns.LinkedSpells:GetRaidIncludeSpellIDs(spellID)
                 else
                     filterString = 'HELPFUL|INCLUDE_NAME_PLATE_ONLY|PLAYER'
-                    candidateFilters.includeSpellIDs = addon.GetIncludeSpellIDs(spellID)
+                    candidateFilters.includeSpellIDs = ns.LinkedSpells:GetIncludeSpellIDs(spellID)
                 end
                 return filterString, candidateFilters
             end
@@ -55,7 +55,7 @@ local FilterDefinitions = {
         optionKey = 'debuff',
         GetEnabled =
             function (_spellID)
-                if not addon.db.profile.debuff.enable then
+                if not ns.db.profile.debuff.enable then
                     return false
                 end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
@@ -64,7 +64,7 @@ local FilterDefinitions = {
         GetFilters =
             function (spellID)
                 local candidateFilters = { isHarmful = true }
-                candidateFilters.includeSpellIDs = addon.GetIncludeSpellIDs(spellID)
+                candidateFilters.includeSpellIDs = ns.LinkedSpells:GetIncludeSpellIDs(spellID)
                 return 'HARMFUL|PLAYER', candidateFilters
             end
     },
@@ -74,11 +74,11 @@ local FilterDefinitions = {
         optionKey = 'purge',
         GetEnabled =
             function (spellID)
-                if not addon.db.profile.purge.enable then
+                if not ns.db.profile.purge.enable then
                     return false
                 end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
-                return not canAssist and addon.IsHostileDispel(spellID)
+                return not canAssist and ns.IsHostileDispel(spellID)
             end,
         GetFilters =
             function (_spellID)
@@ -92,11 +92,11 @@ local FilterDefinitions = {
         optionKey = 'soothe',
         GetEnabled =
             function (spellID)
-                if not addon.db.profile.soothe.enable then
+                if not ns.db.profile.soothe.enable then
                     return false
                 end
                 local canAssist = UnitCanAssist('player', 'target', true, true)
-                return not canAssist and addon.IsDeenrage(spellID)
+                return not canAssist and ns.IsDeenrage(spellID)
             end,
         GetFilters =
             function (_spellID)
@@ -112,13 +112,13 @@ local FilterDefinitions = {
 
 --[[--------------------------------------------------------------------------]]--
 
-addon.ButtonManagerMixin = {}
+ns.ButtonManagerMixin = {}
 
-function addon.ButtonManagerMixin:GetActionID()
+function ns.ButtonManagerMixin:GetActionID()
     return self.GetActionID(self.button)
 end
 
-function addon.ButtonManagerMixin:GetActionSpellID()
+function ns.ButtonManagerMixin:GetActionSpellID()
     local actionID = self.GetActionID(self.button)
     local actionType, id, actionSubType = self.GetActionInfo(self.button)
     if (actionType =="spell" or actionSubType == "spell") and id then
@@ -141,11 +141,11 @@ local function IsSpellDisabled(spellID)
     if not spellID then
         return true
     else
-        return not addon.db.profile.abilities[spellID].enable
+        return not ns.db.profile.abilities[spellID].enable
     end
 end
 
-function addon.ButtonManagerMixin:ShouldDisable(fd, spellID)
+function ns.ButtonManagerMixin:ShouldDisable(fd, spellID)
     if IsSpellDisabled(spellID) then
         return true
     elseif not fd.GetEnabled(spellID) then
@@ -154,7 +154,7 @@ function addon.ButtonManagerMixin:ShouldDisable(fd, spellID)
 end
 
 
-function addon.ButtonManagerMixin:CreateSlot(fd, parent)
+function ns.ButtonManagerMixin:CreateSlot(fd, parent)
     local options = {
         sortMethod = AuraContainerSortMethod.ExpirationOnly,
         sortDirection = AuraContainerSortDirection.Reverse,
@@ -169,7 +169,7 @@ function addon.ButtonManagerMixin:CreateSlot(fd, parent)
     return fd.AuraContainer:AddAuraSlot(parent:GetName(), "", options)
 end
 
-function addon.ButtonManagerMixin:Initialize(button)
+function ns.ButtonManagerMixin:Initialize(button)
     self.button = button
     self.slotName = button:GetName()
     self.overlays = {}
@@ -181,12 +181,12 @@ function addon.ButtonManagerMixin:Initialize(button)
     self:AddWeaponEnchantOverlay(button)
 end
 
-function addon.ButtonManagerMixin:UpdateAll()
+function ns.ButtonManagerMixin:UpdateAll()
     self:UpdateFilters()
     self:UpdateWeaponEnchantOverlay()
 end
 
-function addon.ButtonManagerMixin:UpdateFilters()
+function ns.ButtonManagerMixin:UpdateFilters()
     local isVisible = self.button:IsVisible()
     local spellID = self:GetActionSpellID()
     -- Not looping over .overlays because they are not all AuraButton
@@ -204,7 +204,7 @@ function addon.ButtonManagerMixin:UpdateFilters()
     end
 end
 
-function addon.ButtonManagerMixin:AddWeaponEnchantOverlay()
+function ns.ButtonManagerMixin:AddWeaponEnchantOverlay()
     local overlay = CreateFrame('Button', nil, UIParent, 'ABAOverlayAuraTemplate')
     overlay.optionKey = 'buff'
     overlay:InitializeDirect(self.button)
@@ -213,14 +213,14 @@ function addon.ButtonManagerMixin:AddWeaponEnchantOverlay()
     self.overlays['WEAPONENCHANT'] = overlay
 end
 
-function addon.ButtonManagerMixin:UpdateWeaponEnchantOverlay()
+function ns.ButtonManagerMixin:UpdateWeaponEnchantOverlay()
     local spellID = self:GetActionSpellID()
     local overlay = self.overlays.WEAPONENCHANT
-    if spellID then
+    if spellID and ns.db.profile.buff.enable then
         local spellName = C_Spell.GetSpellName(spellID)
-        local info = addon.weaponEnchantState[spellName]
+        local info = ns.weaponEnchantState[spellName]
         if info then
-            local name = addon.GetWeaponEnchantName(info.enchantID)
+            local name = ns.GetWeaponEnchantName(info.enchantID)
             if name ~= nil and name == spellName then
                 if info.hasExpirationTime then
                     local expireTime = GetTime() + (info.remainingTimeMs/1000)
@@ -236,19 +236,19 @@ function addon.ButtonManagerMixin:UpdateWeaponEnchantOverlay()
     overlay:Hide()
 end
 
-function addon.ButtonManagerMixin:Style()
+function ns.ButtonManagerMixin:Style()
     for _, overlay in pairs(self.overlays) do
         overlay:Style()
     end
 end
 
-function addon.ButtonManagerMixin:SizeToButton()
-    if addon.IsModifyAllowed() then
+function ns.ButtonManagerMixin:SizeToButton()
+    if ns.IsModifyAllowed() then
         for _, overlay in pairs(self.overlays) do
             overlay:SizeToButton(self.button)
         end
     else
-        addon.QueueResizeAll()
+        ns.QueueResizeAll()
     end
 end
 

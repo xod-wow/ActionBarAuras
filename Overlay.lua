@@ -1,4 +1,4 @@
-local _, addon = ...
+local _, ns = ...
 
 -- AuraButton is not managing the border, it's fixed, since we don't need
 -- the color to change depending on auraData.dispelName.
@@ -40,12 +40,12 @@ end
 
 --[[--------------------------------------------------------------------------]]--
 
-addon.OverlayBaseMixin = {}
+ns.OverlayBaseMixin = {}
 
 -- Initialize doesn't Style() so it can be used on OnLoad before db exists.
 -- Caller must Style() at an appropriate point.
 
-function addon.OverlayBaseMixin:Initialize(button)
+function ns.OverlayBaseMixin:Initialize(button)
     self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)
     self:SizeToButton(button)
@@ -55,7 +55,7 @@ function addon.OverlayBaseMixin:Initialize(button)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
 end
 
-function addon.OverlayBaseMixin:InitializeDirect(button)
+function ns.OverlayBaseMixin:InitializeDirect(button)
     self:SetPoint("CENTER", button)
     RaiseFrameAboveOther(self, button)
     self:SizeToButton(button)
@@ -70,7 +70,7 @@ function addon.OverlayBaseMixin:InitializeDirect(button)
     self:HookScript('OnHide', self.OnHideDirect)
 end
 
-function addon.OverlayBaseMixin:InitializeDemo(button)
+function ns.OverlayBaseMixin:InitializeDemo(button)
     self:InitializeDirect(button)
 
     local duration = C_DurationUtil.CreateDuration()
@@ -96,7 +96,7 @@ function addon.OverlayBaseMixin:InitializeDemo(button)
     self:HookScript('OnHide', OnHide)
 end
 
-function addon.OverlayBaseMixin:SizeToButton(button)
+function ns.OverlayBaseMixin:SizeToButton(button)
     self:SetSize(button:GetSize())
     local parentES = self:GetParent():GetEffectiveScale()
     local buttonES = button:GetEffectiveScale()
@@ -104,7 +104,7 @@ function addon.OverlayBaseMixin:SizeToButton(button)
 end
 
 --- We're using a faux font flag for a fixed shadow setting
-function addon.OverlayBaseMixin:StyleFontString(fontString, options)
+function ns.OverlayBaseMixin:StyleFontString(fontString, options)
     local flags = options.fontFlags
     if options.fontFlags:contains("SHADOW") then
         flags = flags:gsub(",?SHADOW", "")
@@ -122,8 +122,8 @@ function addon.OverlayBaseMixin:StyleFontString(fontString, options)
     fontString:SetPoint(options.point, self, options.point, options.x, options.y)
 end
 
-function addon.OverlayBaseMixin:Style()
-    local p = addon.db.profile
+function ns.OverlayBaseMixin:Style()
+    local p = ns.db.profile
     if p.duration.enable then
         self:StyleFontString(self.durationText, p.duration)
         self.durationText:Show()
@@ -138,7 +138,7 @@ function addon.OverlayBaseMixin:Style()
     end
 end
 
-function addon.OverlayBaseMixin:SetAsDirect(endTime, stackCount)
+function ns.OverlayBaseMixin:SetAsDirect(endTime, stackCount)
     if endTime then
         local duration = C_DurationUtil.CreateDuration()
         duration:SetTimeSpan(GetTime(), endTime)
@@ -155,7 +155,7 @@ function addon.OverlayBaseMixin:SetAsDirect(endTime, stackCount)
     end
 end
 
-function addon.OverlayBaseMixin:OnHideDirect()
+function ns.OverlayBaseMixin:OnHideDirect()
     self.durationBinding:Disable()
     self.durationText:SetText('')
     self.stacksText:SetText('')
@@ -163,12 +163,12 @@ end
 
 --[[--------------------------------------------------------------------------]]--
 
-addon.OverlayAuraMixin = CreateFromMixins(addon.OverlayBaseMixin)
+ns.OverlayAuraMixin = CreateFromMixins(ns.OverlayBaseMixin)
 
-function addon.OverlayAuraMixin:Style()
-    addon.OverlayBaseMixin.Style(self)
+function ns.OverlayAuraMixin:Style()
+    ns.OverlayBaseMixin.Style(self)
 
-    local p = addon.db.profile
+    local p = ns.db.profile
     if p.overlay.enable then
         if tonumber(p.overlay.texture) or p.overlay.texture:find('\\', nil, true) then
             self.auraBorder:SetTexture(p.overlay.texture)
@@ -186,29 +186,29 @@ end
 
 --[[--------------------------------------------------------------------------]]--
 
-addon.OverlayHighlightMixin = CreateFromMixins(addon.OverlayBaseMixin)
+ns.OverlayHighlightMixin = CreateFromMixins(ns.OverlayBaseMixin)
 
-function addon.OverlayHighlightMixin:Initialize(button)
-    addon.OverlayBaseMixin.Initialize(self, button)
+function ns.OverlayHighlightMixin:Initialize(button)
+    ns.OverlayBaseMixin.Initialize(self, button)
     self.ProcLoop.FlipAnim:SetTarget(self.ProcLoopFlipbook)
     self:AddAuraShownAnimation(self.ProcLoop)
 end
 
-function addon.OverlayHighlightMixin:InitializeDemo(button)
-    addon.OverlayBaseMixin.InitializeDemo(self, button)
+function ns.OverlayHighlightMixin:InitializeDemo(button)
+    ns.OverlayBaseMixin.InitializeDemo(self, button)
     self.ProcLoop.FlipAnim:SetTarget(self.ProcLoopFlipbook)
     self:HookScript('OnShow', function () self.ProcLoop:Play() end)
     self:HookScript('OnHide', function () self.ProcLoop:Stop() end)
 end
 
-function addon.OverlayHighlightMixin:Style()
-    addon.OverlayBaseMixin.Style(self)
-    local c = addon.db.profile[self.optionKey].color
+function ns.OverlayHighlightMixin:Style()
+    ns.OverlayBaseMixin.Style(self)
+    local c = ns.db.profile[self.optionKey].color
     self.ProcLoopFlipbook:SetVertexColor(c.r, c.g, c.b, c.a)
 end
 
-function addon.OverlayHighlightMixin:SizeToButton(button)
-    addon.OverlayBaseMixin.SizeToButton(self, button)
+function ns.OverlayHighlightMixin:SizeToButton(button)
+    ns.OverlayBaseMixin.SizeToButton(self, button)
 
     -- The atlas has a bunch of empty space around the elements and needs to be
     -- scaled up to overlap the border of the button. I suspect it is one pixel

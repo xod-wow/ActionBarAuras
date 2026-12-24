@@ -1,55 +1,55 @@
-local _, addon = ...
+local _, ns = ...
 
 --[[--------------------------------------------------------------------------]]--
 
-addon.Controller = CreateFrame('Frame')
+ns.Controller = CreateFrame('Frame')
 
 local ButtonManagersByActionButton = {}
 
-function addon.Controller:CreateButtonManager(button)
+function ns.Controller:CreateButtonManager(button)
     if not ButtonManagersByActionButton[button] then
-        local bm = CreateFromMixins(addon.ButtonManagerMixin)
+        local bm = CreateFromMixins(ns.ButtonManagerMixin)
         bm:Initialize(button)
         ButtonManagersByActionButton[button] = bm
     end
     return ButtonManagersByActionButton[button]
 end
 
-function addon.Controller:GetButtonManager(button)
+function ns.Controller:GetButtonManager(button)
     return ButtonManagersByActionButton[button]
 end
 
-function addon.Controller:UpdateFiltersAll()
+function ns.Controller:UpdateFiltersAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:UpdateFilters()
     end
 end
 
-function addon.Controller:UpdateWeaponEnchantOverlayAll()
+function ns.Controller:UpdateWeaponEnchantOverlayAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:UpdateWeaponEnchantOverlay()
     end
 end
 
-function addon.Controller:StyleAll()
+function ns.Controller:StyleAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:Style()
     end
 end
 
-function addon.Controller:ResizeAll()
+function ns.Controller:ResizeAll()
     for _, buttonManager in pairs(ButtonManagersByActionButton) do
         buttonManager:SizeToButton()
     end
 end
 
-function addon.Controller:Initialize()
+function ns.Controller:Initialize()
     self:UpdateWeaponEnchantState()
     self:RegisterEvent('PLAYER_TARGET_CHANGED')
     self:RegisterEvent('WEAPON_ENCHANT_CHANGED')
     self:RegisterEvent('WEAPON_SLOT_CHANGED')
     self:SetScript('OnEvent', self.OnEvent)
-    addon.InitializeBarIntegrations()
+    ns.LinkedSpells:RegisterCallback(function () self:UpdateFiltersAll() end)
 end
 
 -- This could be abstracted out to something akin to an AuraContainer that
@@ -58,20 +58,20 @@ end
 
 local AuraContainerItemEnchantmentToInventorySlot = AuraContainerItemEnchantmentToInventorySlot
 
-function addon.Controller:UpdateWeaponEnchantState()
-    addon.weaponEnchantState = {}
+function ns.Controller:UpdateWeaponEnchantState()
+    ns.weaponEnchantState = {}
     for _, slot in pairs(AuraContainerItemEnchantmentToInventorySlot) do
         local info = C_PaperDollInfo.GetTemporaryEnchantmentInfo(slot)
         if info then
-            local name = addon.GetWeaponEnchantName(info.enchantID)
+            local name = ns.GetWeaponEnchantName(info.enchantID)
             if name ~= nil then
-                addon.weaponEnchantState[name] = info
+                ns.weaponEnchantState[name] = info
             end
         end
     end
 end
 
-function addon.Controller:OnEvent(event)
+function ns.Controller:OnEvent(event)
     if event == 'PLAYER_TARGET_CHANGED' then
         self:UpdateFiltersAll()
     elseif event == 'WEAPON_ENCHANT_CHANGED' or event == 'WEAPON_SLOT_CHANGED' then

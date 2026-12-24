@@ -1,4 +1,4 @@
-local _, addon = ...
+local _, ns = ...
 
 --[[----------------------------------------------------------------------]]--
 
@@ -9,7 +9,7 @@ local BadRestrictions = {
     Enum.AddOnRestrictionType.PvPMatch,
 }
 
-function addon.IsModifyAllowed()
+function ns.IsModifyAllowed()
     for _, r in ipairs(BadRestrictions) do
         if C_RestrictedActions.IsAddOnRestrictionActive(r) then
             return false
@@ -21,70 +21,56 @@ end
 
 --[[----------------------------------------------------------------------]]--
 
--- From CooldownViewerSettingsDataProvider.lua
-local ScanLinkedSpellsEvents = {
-    ['ACTIVE_COMBAT_CONFIG_CHANGED'] = true,
-    ['ACTIVE_PLAYER_SPECIALIZATION_CHANGED'] = true,
-    ['ACTIVE_TALENT_GROUP_CHANGED'] = true,
-    ['COOLDOWN_VIEWER_TABLE_HOTFIXED'] = true,
-    ['PLAYER_EQUIPMENT_CHANGED'] = true,
-    ['PLAYER_PVP_TALENT_UPDATE'] = true,
-    ['SPELLS_CHANGED'] = true,
-    ['TRAIT_CONFIG_UPDATED'] = true,
-}
+ns.Core = CreateFrame('Frame')
 
-addon.Core = CreateFrame('Frame')
-
-function addon.Core:Initialize()
-    addon.InitializeOptions()
-    addon.ScanLinkedSpells()
-    addon.Controller:Initialize()
+function ns.Core:Initialize()
+    ns.InitializeOptions()
+    ns.LinkedSpells:Initialize()
+    ns.Controller:Initialize()
+    ns.InitializeBarIntegrations()
     self:RegisterEvent('ADDON_RESTRICTION_STATE_CHANGED')
 end
 
 local needsStyle = false
 local needsResize = false
 
-function addon.Core:OnEvent(event)
+function ns.Core:OnEvent(event)
     if event == 'PLAYER_LOGIN' then
         self:Initialize()
-    elseif ScanLinkedSpellsEvents[event] then
-        addon.ScanLinkedSpells()
-        addon.Controller:UpdateFiltersAll()
     elseif event == 'ADDON_RESTRICTION_STATE_CHANGED' then
         -- local type, state = ...
-        if addon.IsModifyAllowed() then
+        if ns.IsModifyAllowed() then
             if needsStyle then
-                addon.Controller:StyleAll()
+                ns.Controller:StyleAll()
                 needsStyle = false
             end
             if needsResize then
-                addon.Controller:ResizeAll()
+                ns.Controller:ResizeAll()
                 needsResize = false
             end
         end
     end
 end
 
-function addon.QueueResizeAll()
+function ns.QueueResizeAll()
     needsResize = true
 end
 
-function addon.OnOptionsChanged()
-    if addon.IsModifyAllowed() then
-        addon.Controller:StyleAll()
+function ns.OnOptionsChanged()
+    if ns.IsModifyAllowed() then
+        ns.Controller:StyleAll()
     else
         needsStyle = true
     end
-    addon.Controller:UpdateFiltersAll()
-    addon.Controller:UpdateWeaponEnchantOverlayAll()
+    ns.Controller:UpdateFiltersAll()
+    ns.Controller:UpdateWeaponEnchantOverlayAll()
 end
 
 do
-    addon.Core:SetScript('OnEvent', addon.Core.OnEvent)
-    addon.Core:RegisterEvent('PLAYER_LOGIN')
+    ns.Core:SetScript('OnEvent', ns.Core.OnEvent)
+    ns.Core:RegisterEvent('PLAYER_LOGIN')
 end
 
 --@debug@
-ABA = addon
+ABA = ns
 --@end-debug@

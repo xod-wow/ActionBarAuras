@@ -1,8 +1,8 @@
-local _, addon = ...
+local _, ns = ...
 
-addon.AbilityHeaderMixin = {}
+ns.AbilityHeaderMixin = {}
 
-function addon.AbilityHeaderMixin:SetExpanded(expanded)
+function ns.AbilityHeaderMixin:SetExpanded(expanded)
     if expanded then
         self.Toggle:SetAtlas("common-button-dropdown-open")
     else
@@ -10,9 +10,9 @@ function addon.AbilityHeaderMixin:SetExpanded(expanded)
     end
 end
 
-addon.AbilitiesPanelMixin = {}
+ns.AbilitiesPanelMixin = {}
 
-function addon.AbilitiesPanelMixin:SpellItemInitializer(button, elementData)
+function ns.AbilitiesPanelMixin:SpellItemInitializer(button, elementData)
     local info = C_Spell.GetSpellInfo(elementData)
     button.Icon:SetTexture(info.iconID)
     button.Icon:SetScript('OnEnter',
@@ -26,14 +26,14 @@ function addon.AbilitiesPanelMixin:SpellItemInitializer(button, elementData)
     if button.Delete then
         button.Delete:SetScript('OnClick',
             function ()
-                addon.db.profile.abilities[self.spellID].linkedSpellIDs[info.spellID] = nil
+                ns.db.profile.abilities[self.spellID].linkedSpellIDs[info.spellID] = nil
                 self:RefreshAbility()
-                addon.OnOptionsChanged()
+                ns.OnOptionsChanged()
             end)
     end
 end
 
-function addon.AbilitiesPanelMixin:OnLoad()
+function ns.AbilitiesPanelMixin:OnLoad()
 
     self.Title:SetText("Abilities")
 
@@ -128,15 +128,15 @@ function addon.AbilitiesPanelMixin:OnLoad()
     self.Settings.Enable:HookScript('OnClick',
         function (b)
             local enable = b:GetChecked() == true
-            addon.db.profile.abilities[self.spellID].enable = enable
-            addon.OnOptionsChanged()
+            ns.db.profile.abilities[self.spellID].enable = enable
+            ns.OnOptionsChanged()
         end)
 
     self.Settings.EnableDefault:HookScript('OnClick',
         function (b)
             local enable = b:GetChecked() == true
-            addon.db.profile.abilities[self.spellID].enableDefault = enable
-            addon.OnOptionsChanged()
+            ns.db.profile.abilities[self.spellID].enableDefault = enable
+            ns.OnOptionsChanged()
         end)
 
     self.Settings.AddSpell:SetScript('OnTextChanged',
@@ -144,25 +144,25 @@ function addon.AbilitiesPanelMixin:OnLoad()
             self:CheckAddSpell(editBox:GetText())
         end)
 
-    self.category = Settings.RegisterCanvasLayoutSubcategory(addon.category, self, "Abilities")
+    self.category = Settings.RegisterCanvasLayoutSubcategory(ns.category, self, "Abilities")
 end
 
-function addon.AbilitiesPanelMixin:GetAddSpellID()
+function ns.AbilitiesPanelMixin:GetAddSpellID()
     local spellIdentifier = self.Settings.AddSpell:GetText()
     local info = C_Spell.GetSpellInfo(spellIdentifier or 0)
     if info then return info.spellID end
 end
 
-function addon.AbilitiesPanelMixin:CheckAddSpell()
+function ns.AbilitiesPanelMixin:CheckAddSpell()
     local spellID = self:GetAddSpellID()
     self.Settings.AddButton:SetEnabled(spellID ~= nil)
 end
 
-function addon.AbilitiesPanelMixin:RefreshAbility()
+function ns.AbilitiesPanelMixin:RefreshAbility()
     local node = self.selectionBehavior:GetFirstSelectedElementData()
     self.spellID = node:GetData().spellID
 
-    local conf = addon.db.profile.abilities[self.spellID]
+    local conf = ns.db.profile.abilities[self.spellID]
 
     self.Settings.Enable:SetChecked(conf.enable)
     self.Settings.EnableDefault:SetChecked(conf.enableDefault)
@@ -174,7 +174,7 @@ function addon.AbilitiesPanelMixin:RefreshAbility()
             self.Settings.SpellID:SetText('Spell ID: ' .. spell:GetSpellID())
         end)
 
-    local spellIDs = addon.GetLinkedSpellIDs(self.spellID, true)
+    local spellIDs = ns.LinkedSpells:GetLinkedSpellIDs(self.spellID, true)
     local dp = CreateDataProvider(GetKeysArray(spellIDs))
     self.Settings.DefaultScrollBox:SetDataProvider(dp)
 
@@ -186,9 +186,9 @@ function addon.AbilitiesPanelMixin:RefreshAbility()
         function ()
             local spellID = self:GetAddSpellID()
             if spellID then
-                addon.db.profile.abilities[self.spellID].linkedSpellIDs[spellID] = true
+                ns.db.profile.abilities[self.spellID].linkedSpellIDs[spellID] = true
                 self:RefreshAbility()
-                addon.OnOptionsChanged()
+                ns.OnOptionsChanged()
             end
         end)
 end
@@ -198,7 +198,7 @@ local function IsAbility(node)
     return data.spellID ~= nil and data.skillLineIndex > 1
 end
 
-function addon.AbilitiesPanelMixin:OnShow()
+function ns.AbilitiesPanelMixin:OnShow()
     local dp = self:GetAbilitiesDataProvider()
     self.ScrollBox:SetDataProvider(dp, ScrollBoxConstants.RetainScrollPosition)
     if not self.selectionBehavior:HasSelection() then
@@ -207,12 +207,12 @@ function addon.AbilitiesPanelMixin:OnShow()
     self:RefreshAbility()
 end
 
-function addon.AbilitiesPanelMixin:GetAbilitiesDataProvider()
+function ns.AbilitiesPanelMixin:GetAbilitiesDataProvider()
     local bookType = Enum.SpellBookSpellBank.Player
 
     local dp = CreateTreeDataProvider()
 
-    -- XXX TODO Flyouts, Items?
+    -- XXX TODO Items?
 
     -- Due to gamepad interfaces, the flyout spells are also "loose" in the
     -- indexed items, so we don't need to iterate the flyouts. The spellbook

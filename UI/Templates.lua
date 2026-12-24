@@ -1,8 +1,8 @@
-local _, addon = ...
+local _, ns = ...
 
 --[[------------------------------------------------------------------------]]--
 
-addon.SelectFontMixin = {}
+ns.SelectFontMixin = {}
 
 local LSM = LibStub("LibSharedMedia-3.0")
 
@@ -59,20 +59,20 @@ local function FontFlagsMenuGenerate(owner, rootDescription)
     rootDescription:CreateRadio("Shadow+Slug", IsSelected, SetSelected, "SHADOW,SLUG")
 end
 
-function addon.SelectFontMixin:Trigger()
+function ns.SelectFontMixin:Trigger()
     if self.callback then
         self.callback(self.fontFile, self.fontSize, self.fontFlags)
     end
 end
 
-function addon.SelectFontMixin:Refresh()
+function ns.SelectFontMixin:Refresh()
     self.FileDropdown:SetupMenu(FontFileMenuGenerate)
     self.FlagsDropdown:SetupMenu(FontFlagsMenuGenerate)
     self.SizeSlider:SetMinMaxValues(8, 42)
     self.SizeSlider:SetValue(self.fontSize)
 end
 
-function addon.SelectFontMixin:Setup(callback, fontFile, fontSize, fontFlags)
+function ns.SelectFontMixin:Setup(callback, fontFile, fontSize, fontFlags)
     self.fontFile = fontFile
     self.fontSize = fontSize
     self.fontFlags = fontFlags
@@ -80,7 +80,7 @@ function addon.SelectFontMixin:Setup(callback, fontFile, fontSize, fontFlags)
     self:Refresh()
 end
 
-function addon.SelectFontMixin:OnLoad()
+function ns.SelectFontMixin:OnLoad()
     self.SizeSlider:HookScript('OnValueChanged',
         function (_slider, value, userInput)
             if userInput then
@@ -93,7 +93,7 @@ end
 
 --[[------------------------------------------------------------------------]]--
 
-addon.SelectAnchorMixin = {}
+ns.SelectAnchorMixin = {}
 
 local function PointMenuGenerate(owner, rootDescription)
     local self = owner:GetParent()
@@ -115,13 +115,13 @@ local function PointMenuGenerate(owner, rootDescription)
     rootDescription:CreateRadio("Bottom Right", IsSelected, SetSelected, "BOTTOMRIGHT")
 end
 
-function addon.SelectAnchorMixin:Trigger()
+function ns.SelectAnchorMixin:Trigger()
     if self.callback then
         self.callback(self.anchorPoint, self.xOffset, self.yOffset)
     end
 end
 
-function addon.SelectAnchorMixin:Refresh()
+function ns.SelectAnchorMixin:Refresh()
     self.PointDropdown:SetupMenu(PointMenuGenerate)
     self.XSlider:SetMinMaxValues(-16, 16)
     self.XSlider:SetValue(self.xOffset)
@@ -129,7 +129,7 @@ function addon.SelectAnchorMixin:Refresh()
     self.YSlider:SetValue(self.yOffset)
 end
 
-function addon.SelectAnchorMixin:Setup(callback, anchorPoint, xOffset, yOffset)
+function ns.SelectAnchorMixin:Setup(callback, anchorPoint, xOffset, yOffset)
     self.anchorPoint = anchorPoint
     self.xOffset = xOffset
     self.yOffset = yOffset
@@ -137,7 +137,7 @@ function addon.SelectAnchorMixin:Setup(callback, anchorPoint, xOffset, yOffset)
     self:Refresh()
 end
 
-function addon.SelectAnchorMixin:OnLoad()
+function ns.SelectAnchorMixin:OnLoad()
     self.XSlider:HookScript('OnValueChanged',
         function (_slider, value, userInput)
             if userInput then

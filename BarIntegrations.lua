@@ -1,4 +1,4 @@
-local _, addon = ...
+local _, ns = ...
 
 local GetActionInfo = GetActionInfo
 
@@ -13,7 +13,7 @@ local function GenericGetActionInfo(actionButton)
 end
 
 local function GenericInitButton(actionButton)
-    local bm = addon.Controller:CreateButtonManager(actionButton)
+    local bm = ns.Controller:CreateButtonManager(actionButton)
     if not bm.isHooked then
         bm.GetActionID = GenericGetActionID
         bm.GetActionInfo = GenericGetActionInfo
@@ -84,7 +84,7 @@ local function LABGetActionInfo(actionButton)
 end
 
 local function LABInitButton(event, actionButton)
-    local bm = addon.Controller:CreateButtonManager(actionButton)
+    local bm = ns.Controller:CreateButtonManager(actionButton)
     bm.GetActionID = LABGetActionID
     bm.GetActionInfo = LABGetActionInfo
     -- Only call for dynamically created buttons, at Initialize() time the
@@ -97,7 +97,7 @@ end
 -- hence the "if".
 
 local function LABUpdateButton(_event, actionButton)
-    local bm = addon.Controller:GetButtonManager(actionButton)
+    local bm = ns.Controller:GetButtonManager(actionButton)
     if bm then bm:UpdateAll() end
 end
 
@@ -109,8 +109,8 @@ end
 
 local function InitializeLAB(lib)
     LABInitAllButtons(lib)
-    lib.RegisterCallback(addon, 'OnButtonCreated', LABInitButton)
-    lib.RegisterCallback(addon, 'OnButtonUpdate', LABUpdateButton)
+    lib.RegisterCallback(ns, 'OnButtonCreated', LABInitButton)
+    lib.RegisterCallback(ns, 'OnButtonUpdate', LABUpdateButton)
 end
 
 
@@ -128,7 +128,7 @@ end
 
 -- Init ------------------------------------------------------------------------
 
-function addon.InitializeBarIntegrations()
+function ns.InitializeBarIntegrations()
 
     -- Dominos
     if Dominos ~= nil then

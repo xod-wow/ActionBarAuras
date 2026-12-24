@@ -1,10 +1,10 @@
-local addonName, addon = ...
+local addonName, ns = ...
 
 local addonTitle = C_AddOns.GetAddOnTitle(addonName)
 
-addon.CorePanelMixin = {}
+ns.CorePanelMixin = {}
 
-function addon.CorePanelMixin:OpenColorPicker(colorTable)
+function ns.CorePanelMixin:OpenColorPicker(colorTable)
     local info = {
         r = colorTable.r,
         g = colorTable.g,
@@ -17,19 +17,19 @@ function addon.CorePanelMixin:OpenColorPicker(colorTable)
             colorTable.r, colorTable.g, colorTable.b = ColorPickerFrame:GetColorRGB()
             colorTable.a = ColorPickerFrame:GetColorAlpha()
             self:Setup()
-            addon.OnOptionsChanged()
+            ns.OnOptionsChanged()
         end
     info.cancelFunc =
         function ()
             colorTable.r, colorTable.g, colorTable.b, colorTable.a = ColorPickerFrame:GetPreviousValues()
             self:Setup()
-            addon.OnOptionsChanged()
+            ns.OnOptionsChanged()
         end
     ColorPickerFrame:SetupColorPickerAndShow(info)
 end
 
-function addon.CorePanelMixin:Setup()
-    local p = addon.db.profile
+function ns.CorePanelMixin:Setup()
+    local p = ns.db.profile
 
     self:UpdateDemo()
 
@@ -38,7 +38,7 @@ function addon.CorePanelMixin:Setup()
         p.stacks.x = x
         p.stacks.y = y
         self:UpdateDemo()
-        addon.OnOptionsChanged()
+        ns.OnOptionsChanged()
     end
 
     local function SetStacksFont(fontFile, fontSize, fontFlags)
@@ -46,7 +46,7 @@ function addon.CorePanelMixin:Setup()
         p.stacks.fontSize = fontSize
         p.stacks.fontFlags = fontFlags
         self:UpdateDemo()
-        addon.OnOptionsChanged()
+        ns.OnOptionsChanged()
     end
 
     self.StacksEnable:SetChecked(p.stacks.enable)
@@ -54,7 +54,7 @@ function addon.CorePanelMixin:Setup()
         function (checkButton)
             p.stacks.enable = checkButton:GetChecked()
             self:UpdateDemo()
-            addon.OnOptionsChanged()
+            ns.OnOptionsChanged()
         end)
 
     self.StacksFont:Setup(SetStacksFont, p.stacks.fontFile, p.stacks.fontSize, p.stacks.fontFlags)
@@ -65,7 +65,7 @@ function addon.CorePanelMixin:Setup()
         p.duration.x = x
         p.duration.y = y
         self:UpdateDemo()
-        addon.OnOptionsChanged()
+        ns.OnOptionsChanged()
     end
 
     local function SetDurationFont(fontFile, fontSize, fontFlags)
@@ -73,7 +73,7 @@ function addon.CorePanelMixin:Setup()
         p.duration.fontSize = fontSize
         p.duration.fontFlags = fontFlags
         self:UpdateDemo()
-        addon.OnOptionsChanged()
+        ns.OnOptionsChanged()
     end
 
     self.DurationEnable:SetChecked(p.duration.enable)
@@ -81,7 +81,7 @@ function addon.CorePanelMixin:Setup()
         function (checkButton)
             p.duration.enable = checkButton:GetChecked()
             self:UpdateDemo()
-            addon.OnOptionsChanged()
+            ns.OnOptionsChanged()
         end)
 
     self.DurationFont:Setup(SetDurationFont, p.duration.fontFile, p.duration.fontSize, p.duration.fontFlags)
@@ -92,7 +92,7 @@ function addon.CorePanelMixin:Setup()
         function (checkButton)
             p.overlay.enable = checkButton:GetChecked()
             self:UpdateDemo()
-            addon.OnOptionsChanged()
+            ns.OnOptionsChanged()
         end)
 
     -- Possible textures?
@@ -103,12 +103,12 @@ function addon.CorePanelMixin:Setup()
         function (editBox)
             local tex = editBox:GetText()
             if tex == "" then
-                tex = addon.defaults.profile.overlay.texture
+                tex = ns.defaults.profile.overlay.texture
                 editBox:SetText(tex)
             end
             p.overlay.texture = tex
             self:UpdateDemo()
-            addon.OnOptionsChanged()
+            ns.OnOptionsChanged()
         end)
 
     for _, b in ipairs(self.DemoButtons) do
@@ -118,7 +118,7 @@ function addon.CorePanelMixin:Setup()
             function (checkButton)
                 p[key].enable = checkButton:GetChecked()
                 self:UpdateDemo()
-                addon.OnOptionsChanged()
+                ns.OnOptionsChanged()
             end)
         local c = p[key].color
         b.Color.Color:SetVertexColor(c.r, c.g, c.b, c.a)
@@ -127,24 +127,24 @@ function addon.CorePanelMixin:Setup()
     end
 end
 
-function addon.CorePanelMixin:UpdateDemo()
+function ns.CorePanelMixin:UpdateDemo()
     for _, b in ipairs(self.DemoButtons) do
         b.Overlay:Style()
     end
 end
 
-function addon.CorePanelMixin:OnLoad()
+function ns.CorePanelMixin:OnLoad()
 
     self.Title:SetText(addonTitle)
 
-    addon.category = Settings.RegisterCanvasLayoutCategory(self, addonTitle)
-    Settings.RegisterAddOnCategory(addon.category)
+    ns.category = Settings.RegisterCanvasLayoutCategory(self, addonTitle)
+    Settings.RegisterAddOnCategory(ns.category)
 
     SlashCmdList[addonName] =
         function ()
             if not InCombatLockdown() then
                 SettingsPanel:Open()
-                SettingsPanel:SelectCategory(addon.category, true)
+                SettingsPanel:SelectCategory(ns.category, true)
             end
             return true
         end
@@ -164,6 +164,6 @@ function addon.CorePanelMixin:OnLoad()
     self.DemoSoothe.Overlay:InitializeDemo(self.DemoSoothe)
 end
 
-function addon.CorePanelMixin:OnShow()
+function ns.CorePanelMixin:OnShow()
     self:Setup()
 end

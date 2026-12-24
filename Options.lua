@@ -5,7 +5,7 @@
 
 ----------------------------------------------------------------------------]]--
 
-local _, addon = ...
+local _, ns = ...
 
 local fontFile, fontSize, fontFlags = NumberFontNormal:GetFont()
 fontSize = math.floor(fontSize + 0.5)
@@ -16,7 +16,7 @@ local DefaultAbility = {
     linkedSpellIDs = { },
 }
 
-addon.defaults = {
+local defaults = {
     profile = {
         overlay = {
             enable = true,
@@ -62,6 +62,6 @@ addon.defaults = {
     },
 }
 
-function addon.InitializeOptions()
-    addon.db = LibStub("AceDB-3.0"):New("ActionBarAurasDB", addon.defaults, true)
+function ns.InitializeOptions()
+    ns.db = LibStub("AceDB-3.0"):New("ActionBarAurasDB", defaults, true)
 end
