@@ -37,7 +37,10 @@ function ns.LinkedSpells:ScanLinkedSpells()
                     -- E.g., the Whirlwind buff is attached to Improved Whirlwind
                     -- in the CDM but attach it to Whirlwind.
                     local linkedSpellName = C_Spell.GetSpellName(linkedSpellID)
-                    self:AddLinkedSpell(linkedSpellName, linkedSpellID)
+                    -- Blizzard sometimes links spells where GetSpellByName fails
+                    if linkedSpellName then
+                        self:AddLinkedSpell(linkedSpellName, linkedSpellID)
+                    end
                 end
             end
         end
