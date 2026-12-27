@@ -154,7 +154,7 @@ function ns.ButtonManagerMixin:ShouldDisable(fd, spellID)
 end
 
 
-function ns.ButtonManagerMixin:CreateSlot(fd, parent)
+function ns.ButtonManagerMixin:CreateAuraSlotOverlay(fd)
     local options = {
         sortMethod = AuraContainerSortMethod.ExpirationOnly,
         sortDirection = AuraContainerSortDirection.Reverse,
@@ -162,11 +162,11 @@ function ns.ButtonManagerMixin:CreateSlot(fd, parent)
         initializeFrame =
             function (f)
                 f.optionKey = fd.optionKey
-                f:Initialize(parent)
+                f:Initialize(self.button)
                 f:Style()
             end
     }
-    return fd.AuraContainer:AddAuraSlot(parent:GetName(), "", options)
+    return fd.AuraContainer:AddAuraSlot(self.slotName, "", options)
 end
 
 function ns.ButtonManagerMixin:Initialize(button)
@@ -174,11 +174,11 @@ function ns.ButtonManagerMixin:Initialize(button)
     self.slotName = button:GetName()
     self.overlays = {}
     for name, fd in pairs(FilterDefinitions) do
-        self.overlays[name] = self:CreateSlot(fd, button)
+        self.overlays[name] = self:CreateAuraSlotOverlay(fd)
     end
+    self.overlays['WEAPONENCHANT'] = self:CreateWeaponEnchantOverlay()
     button:HookScript('OnSizeChanged', function () self:SizeToButton() end)
     button:HookScript('OnHide', function () self:UpdateAll() end)
-    self:AddWeaponEnchantOverlay(button)
 end
 
 function ns.ButtonManagerMixin:UpdateAll()
@@ -204,13 +204,13 @@ function ns.ButtonManagerMixin:UpdateFilters()
     end
 end
 
-function ns.ButtonManagerMixin:AddWeaponEnchantOverlay()
+function ns.ButtonManagerMixin:CreateWeaponEnchantOverlay()
     local overlay = CreateFrame('Button', nil, UIParent, 'ABAOverlayAuraTemplate')
     overlay.optionKey = 'buff'
     overlay:InitializeDirect(self.button)
     overlay:Style()
     overlay:Hide()
-    self.overlays['WEAPONENCHANT'] = overlay
+    return overlay
 end
 
 function ns.ButtonManagerMixin:UpdateWeaponEnchantOverlay()
